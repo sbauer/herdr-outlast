@@ -108,7 +108,36 @@ for (const time of ["first", "saved"]) {
   assert.deepEqual(cost, { claude: 6, codex: 0.155, copilot: 2.5, agy: 0.018, opencode: 0.5 }, time);
 }
 assert.equal(collect("limits").used.length, 5);
+// Older than a month: one row per local day. Kept after the agent deletes the session.
+const past = (d, h) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - d, h), gone = path.join(home, ".claude", "projects", "p", "old.jsonl");
+const call = (id, d, h) => ({ ...answer, timestamp: past(d, h).toISOString(), message: { ...answer.message, id } });
+write(gone, lines(call("o1", 100, 9), call("o2", 100, 15), call("o3", 5, 9), call("o4", 5, 15)));
+collect("history", "--days", "1");
+fs.rmSync(gone);
+const year = collect("history", "--days", "367").rows.filter((r) => r.agent === "claude").map((r) => [r.h, r.in]).sort((a, b) => a[0] - b[0]);
+assert.equal(year.length, 4);
+assert.deepEqual(year[0], [+past(100, 0), 2_000_000]);
 console.log("ok history");
+
+// The year graph
+const { dayAt, digest, placeOf, yearStarts } = await import(pathToFileURL(path.join(root, "mods", "outlast", "days.js")));
+for (const today of [new Date(2026, 11, 23, 16), new Date(2026, 11, 26, 23), new Date(2026, 11, 27), new Date(2028, 1, 29, 12)]) {
+  const starts = yearStarts(+today);
+  assert.deepEqual([starts.length, starts.at(-1).toDateString()], [365, today.toDateString()]);
+  assert.equal(new Set(starts.map((d) => d.toDateString())).size, 365);
+  starts.forEach((d, i) => {
+    const { column, row } = placeOf(starts, i);
+    assert.equal(row, d.getDay());
+    assert.ok(column < 53);
+    assert.equal(dayAt(starts, column, row), i);
+  });
+  assert.deepEqual([dayAt(starts, -1, 6), dayAt(starts, 53, 0), dayAt(starts, 3, 7)], [null, null, null]);
+}
+const some = digest([0, 0, 1, 0, 2, 3, 1000]);
+assert.deepEqual(some.levels, [null, null, 1, 0, 2, 3, 4]);
+assert.deepEqual([some.first, some.active], [2, 4]);
+assert.deepEqual(digest([0, 0]), { first: -1, active: 0, levels: [null, null] });
+console.log("ok year graph");
 
 // Installer
 const app = path.join(home, ".config", "herdr-app"), layout = (name) => path.join(app, "layouts", `${name}.json`);

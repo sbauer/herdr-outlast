@@ -10,7 +10,7 @@ A single 30px line across the bottom of the window that says how much of each co
 - **Popup:** 420px wide, on top of the bar's left end, and the same height on every page: enough for the agent list and for Settings without scrolling. A header with "Usage", a Left / Used switch and refresh. A 44px row per agent: icon, name, time to reset, model group, a 36px meter, the percentage, a chevron. If a limit runs out before its reset at the current pace, "runs out Fri" in `working` takes the place of the time to reset. Then "Usage details" and "Settings".
 - **Agent page:** each of its limits with the time to reset, the percentage, a full-width meter and a sentence on its pace. A 2px mark on the meter is where even use would be now, explained in a line at the end.
 - **Settings page:** a switch per agent that has sessions on this computer or a limit to show, one for low limit alerts and one for online checks.
-- **Usage details:** a 760 by 540px dialog with three tabs. Limits has a section per agent and a line per limit: name, 8px meter, percentage, time to reset. Usage and Cost each have a total, a 24h / 3d / 7d / 30d switch, a chart with a 2px line per agent, and each agent's total under it.
+- **Usage details:** a 760 by 540px dialog with three tabs. Limits has a section per agent and a line per limit: name, 8px meter, percentage, time to reset. Usage and Cost each have a total, a 24h / 3d / 7d / 30d switch, a chart with a 2px line per agent, and each agent's total under it. Below a 1px rule, on both tabs: "Past year" with its total and active days, a Less / More key, and a 10px square per day, 13px apart, in columns of weeks from Sunday. The squares don't move when the span or the tab changes.
 
 ## How it behaves
 
@@ -22,6 +22,7 @@ A single 30px line across the bottom of the window that says how much of each co
 - Left / Used changes the bar and the popup, and is kept in shared `outlast.used`.
 - Escape or the back arrow leaves an inner page. Escape on the main page closes the popup. R refreshes.
 - In a chart, the pointer picks a point (an hour, 6 hours or a day): a hairline, a dot on each line and a box with every agent's value. A color belongs to an agent and never moves to another.
+- A day's square has one of four purple shades, by quarter of your own active days, or `hover` for no use. Days before the first use are outlined. The pointer's day has a ring, and a box above the graph with its total and each agent's part.
 - 1, 2 and 3 pick a tab. R refreshes. An agent hidden in Settings is hidden in every tab.
 - Agent status (working, blocked, done, idle) isn't shown.
 
@@ -32,7 +33,8 @@ A single 30px line across the bottom of the window that says how much of each co
 - `usage.js`: the agents, settings and readings. Only the bar reads limits, into shared `outlast.limits`, which redraws everything.
 - `pace.js` works out the pace, and notes early resets on each reading. It imports nothing, so the tests run it in Node.
 - `popup.js` for the popup, `details.js` for the dialog, `page.js` for what they share.
-- `history.js` sums hourly rows by agent for each span, on the local calendar. `chart.js` draws the lines with `PathBuilder`.
+- `history.js` sums hourly rows by agent for each span, on the local calendar. `chart.js` draws the lines with `PathBuilder`, `calendar.js` the year. `days.js` places and grades the days, and imports nothing, so the tests run it in Node.
+- The bar has the history saved once a day (`keepHistory`), since agents delete old sessions.
 - `collect.mjs` runs in Node: `limits [--online]` and `history [--days N]`. `prices.mjs` has the API prices.
 
 ## Watch out

@@ -6,6 +6,7 @@ import { checking, openOverlay, props, settings, theme } from "herdr";
 import { LOW, agentIcon, duration, emptyText, figureText, follow, freshen, isBusy, providers, refresh, showsUsed } from "./usage.js";
 import { Popup, WIDTH, popupHeight } from "./popup.js";
 import { Details } from "./details.js";
+import { keepHistory } from "./history.js";
 
 const BAR = 30; // the block's height in the layout
 
@@ -23,12 +24,12 @@ export default class UsageBar extends View {
     const p = props() ?? {};
     if (p.role === "popup") this.page = new Popup(p.overlay, p.height ?? popupHeight(), cx);
     else if (p.overlay) this.page = new Details(p.overlay, p.height, cx); // also from the command palette
-    else if (!checking()) this.timer = follow(cx);
+    else if (!checking()) this.timers = [follow(cx), keepHistory(cx)];
   }
 
   close() {
     this.page?.close();
-    this.timer?.cancel();
+    this.timers?.forEach((timer) => timer.cancel());
   }
 
   render() {

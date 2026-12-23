@@ -11,10 +11,11 @@ Will your limits outlast the week? A one-line usage bar along the bottom of the 
 - **Pace:** if an agent will run out before its limit resets at the rate you're using it, the popup says when, such as "runs out Fri". Click the agent to see the pace of each limit.
 - **Low limit alerts:** a notification in Herdr when a limit has 10% or less left, once until it resets.
 - **Usage details**, in the popup: a dialog with every limit as a bar, plus tokens and estimated API cost per agent over the last 24 hours, 3, 7 or 30 days.
+- **A year at a glance:** under the chart, a square for each day of the past year, stronger the more you used compared with your other days. Hover over a day for its total and each agent's share.
 - **Left or Used:** switch the percentages at the top of the popup.
 - **Settings**, in the popup: which of the agents you use to show, low limit alerts, and whether to check limits online.
 
-![Usage details, showing tokens per agent over 3 days](docs/usage-details.png)
+![Usage details, showing tokens per agent over 30 days and a square for each day of the year](docs/usage-details.png)
 
 It works with Claude Code, Codex, GitHub Copilot CLI and Antigravity CLI. OpenCode has no limits to show, but its tokens and cost are in Usage details.
 
@@ -38,7 +39,7 @@ The installer copies the mod to `~/.config/herdr-app/mods/outlast` and adds the 
 
 - **Every five minutes, and when you open the popup:** the `claude`, `codex` and `agy` CLIs, which ask for your current limits with their own sign-in. This uses no tokens. Turn it off with "Check limits online" in Settings, but then Claude's and Antigravity's limits stop updating.
 - **Every minute:** limits that Codex and Copilot saved on this computer.
-- **When you open Usage details:** your agents' session files, for token counts. Hourly totals are kept in `~/.local/state/herdr-outlast`, so usage stays known after an agent deletes old sessions.
+- **Once a day, and when you open Usage details:** your agents' session files, for token counts. Hourly totals are kept in `~/.local/state/herdr-outlast`, so usage stays known after an agent deletes old sessions. Days from before you installed Outlast show up if the agent still has their sessions. Claude Code keeps 30 days by default.
 
 It never reads your sign-in tokens, and it sends nothing anywhere itself.
 

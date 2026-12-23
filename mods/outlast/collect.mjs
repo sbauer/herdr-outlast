@@ -2,7 +2,7 @@
 // Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // Reads what the coding agents leave on this computer, and prints JSON.
 //   node collect.mjs limits [--online]   each agent's plan limits
-//   node collect.mjs history [--days N]  tokens and cost per hour, agent and model
+//   node collect.mjs history [--days N]  tokens and cost per hour, agent and model; per day from a month back
 // Without --online nothing here uses the network. With it, Claude, Codex and Antigravity are
 // asked through their own CLIs, which sign in by themselves: no token is read here.
 import fs from "node:fs";
@@ -301,11 +301,18 @@ async function history(days) {
   }
   if (Object.keys(next).length) save(store, { files: now });
   const from = Math.floor(Date.now() / HOUR) - days * 24;
+  // By the hour for a month, then by the local day, which keeps a year small.
+  const month = Math.floor(Date.now() / HOUR) - 32 * 24, dayOf = new Map();
+  const start = (h) => {
+    if (h >= month) return h * HOUR;
+    if (!dayOf.has(h)) dayOf.set(h, new Date(h * HOUR).setHours(0, 0, 0, 0));
+    return dayOf.get(h);
+  };
   const sums = new Map();
   for (const f of Object.values(now)) for (const [h, model, ...v] of f.rows) {
     if (h < from) continue;
-    const key = `${h}|${f.agent}|${model}|${v[4] === null}`, r = sums.get(key);
-    if (!r) sums.set(key, { h: h * HOUR, agent: f.agent, model, in: v[0], out: v[1], cr: v[2], cw: v[3], cost: v[4] });
+    const time = start(h), key = `${time}|${f.agent}|${model}|${v[4] === null}`, r = sums.get(key);
+    if (!r) sums.set(key, { h: time, agent: f.agent, model, in: v[0], out: v[1], cr: v[2], cw: v[3], cost: v[4] });
     else { r.in += v[0]; r.out += v[1]; r.cr += v[2]; r.cw += v[3]; if (r.cost !== null) r.cost += v[4]; }
   }
   return { rows: [...sums.values()], problems };

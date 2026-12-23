@@ -2,6 +2,7 @@
 // Tokens and cost over time, per agent, on this computer.
 import { setShared, shared } from "herdr";
 import { AGENTS, collect } from "./usage.js";
+import { yearStarts } from "./days.js";
 import { DAYS as WEEKDAYS, MONTHS } from "./pace.js";
 
 const HOUR = 3_600_000;
@@ -22,6 +23,8 @@ export const SPANS = [
   { id: "7d", name: "7 days", step: "day", starts: (now) => steps(now, 7, 24) },
   { id: "30d", name: "30 days", step: "day", starts: (now) => steps(now, 30, 24) },
 ];
+// Always drawn under the chart.
+export const YEAR = { id: "year", step: "day", starts: yearStarts };
 const SPAN = "outlast.span";
 export const currentSpan = () => SPANS.find((s) => s.id === shared(SPAN)) ?? SPANS[2];
 export const setSpan = (id) => setShared(SPAN, id);
@@ -63,8 +66,26 @@ export function summarize(rows, starts) {
   }) };
 }
 
-// Rows per hour for the longest span, so a change of span reads nothing again.
+// Rows for the whole year, so a change of span reads nothing again.
 export async function readHistory() {
-  const { rows } = await collect(["history", "--days", "31"], 60_000);
+  const { rows } = await collect(["history", "--days", "367"], 120_000);
   return { rows, at: Date.now() };
+}
+
+// Agents delete old sessions, Claude Code after 30 days. Reading saves what is new, so the bar
+// does it once a day for those who never open the details.
+const SAVED = "outlast.savedAt", DAY = 24 * HOUR;
+export function keepHistory(cx) {
+  let tried = 0;
+  return cx.timer.every(60_000, (cx) => {
+    const now = Date.now();
+    if (now - (shared(SAVED) ?? 0) < DAY || now - tried < HOUR) return;
+    tried = now;
+    cx.spawn(async () => {
+      try {
+        await collect(["history", "--days", "1"], 120_000);
+        setShared(SAVED, now);
+      } catch (e) { console.error(`outlast: ${e?.message ?? e}`); }
+    });
+  });
 }
