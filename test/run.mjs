@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 const root = path.join(import.meta.dirname, ".."), win = process.platform === "win32";
 // A space in the path, as in many Windows user names.
@@ -51,6 +52,34 @@ assert.deepEqual(used, []);
 await new Promise((r) => setTimeout(r, 2000));
 assert.throws(() => process.kill(Number(fs.readFileSync(path.join(home, "codex.pid"), "utf8")), 0), "Codex was left running");
 console.log("ok limits");
+
+// Pace
+const { paceOf, track, when } = await import(pathToFileURL(path.join(root, "mods", "usage-bar", "pace.js")));
+const HOUR = 3_600_000, t0 = Date.UTC(2026, 11, 23, 21), weekly = (used, left, more) => ({ name: "Week", used, resets: t0 + left * HOUR, ...more });
+const pace = (w, at = t0) => paceOf(w, at, t0);
+const early = pace(weekly(62, 89));
+assert.equal(early.state, "short");
+assert.equal(Math.round((early.out - t0) / HOUR), 48);
+assert.equal(Math.round(early.even), 47);
+assert.deepEqual([pace(weekly(20, 84)).state, Math.round(pace(weekly(20, 84)).end)], ["fine", 40]);
+assert.deepEqual([pace(weekly(0, 84)).state, pace(weekly(0, 84)).end], ["fine", 0]);
+assert.equal(pace(weekly(50, 84)).state, "fine", "exactly even use lasts");
+assert.equal(pace(weekly(9, 160)).state, "soon");
+assert.equal(pace(weekly(100, 28)).state, "spent");
+assert.deepEqual([pace(weekly(5, -1)), pace({ name: "Week", used: 5, resets: null }), pace({ name: "Other", used: 5, resets: t0 + HOUR })], [null, null, null]);
+assert.equal(pace({ name: "5h", used: 60, resets: t0 + 3 * HOUR }).state, "short");
+assert.equal(Math.round(pace({ name: "Month", used: 38, resets: Date.UTC(2027, 0, 1) }).even), 74);
+// A reset before its time: measured again from there, kept by later readings, gone with the window.
+const read = (used, hours, left = 100) => ({ at: t0 + hours * HOUR, windows: [weekly(used, left)] });
+const fell = track(read(45, 0), read(0, 1)), later = track(fell, read(30, 21));
+assert.deepEqual([fell.windows[0].from, later.windows[0].from], [{ at: t0 + HOUR, used: 0 }, { at: t0 + HOUR, used: 0 }]);
+assert.equal(paceOf(fell.windows[0], fell.at, fell.at).state, "again");
+assert.equal(Math.round((paceOf(later.windows[0], later.at, later.at).out - later.at) / HOUR), 47);
+assert.equal(track(read(45, 0), read(43, 1)).windows[0].from, undefined, "a small fall is no reset");
+assert.equal(track(later, read(2, 101, 268)).windows[0].from, undefined);
+assert.equal(track(undefined, read(5, 0)).windows[0].from, undefined);
+assert.deepEqual([when(t0 + 2 * HOUR, t0, (ms) => `${ms / HOUR}h`), when(new Date(2026, 11, 25, 12).getTime(), new Date(2026, 11, 23, 12).getTime()), when(new Date(2027, 0, 9, 12).getTime(), new Date(2026, 11, 23, 12).getTime())], ["in 2h", "Friday", "Jan 9"]);
+console.log("ok pace");
 
 // History
 const answer = { type: "assistant", timestamp: stamp, uuid: "u", message: { id: "m1", model: "claude-opus-5-6", usage: { input_tokens: 1_000_000, output_tokens: 100_000 } } };

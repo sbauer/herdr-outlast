@@ -2,6 +2,7 @@
 // Tokens and cost over time, per agent, on this computer.
 import { setShared, shared } from "herdr";
 import { AGENTS, collect } from "./usage.js";
+import { DAYS as WEEKDAYS, MONTHS } from "./pace.js";
 
 const HOUR = 3_600_000;
 // By the calendar: a day with a clock change is not 24 hours long.
@@ -25,8 +26,7 @@ const SPAN = "usage-bar.span";
 export const currentSpan = () => SPANS.find((s) => s.id === shared(SPAN)) ?? SPANS[2];
 export const setSpan = (id) => setShared(SPAN, id);
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAYS = WEEKDAYS.map((d) => d.slice(0, 3));
 const clock = (h) => `${h % 12 || 12} ${h % 24 < 12 ? "AM" : "PM"}`;
 const date = (d) => `${MONTHS[d.getMonth()]} ${d.getDate()}`;
 

@@ -2,6 +2,7 @@
 // The agents, their limits, and the settings. Everything shown comes through here.
 import { image, svg } from "gpui-kit";
 import { appHome, exec, setShared, shared, theme } from "herdr";
+import { paceOf, track, when } from "./pace.js";
 
 export const AGENTS = [
   { id: "claude", name: "Claude", icon: "icons/claude.svg", limits: true },
@@ -63,7 +64,7 @@ export function follow(cx) {
         const old = shared(LIMITS);
         // An agent that didn't answer keeps its last reading, and an older one never wins.
         const merged = { ...old?.agents };
-        for (const [id, a] of Object.entries(agents)) if (!(merged[id]?.at > a.at)) merged[id] = a;
+        for (const [id, a] of Object.entries(agents)) if (!(merged[id]?.at > a.at)) merged[id] = track(merged[id], a);
         busy = false;
         setShared(LIMITS, { agents: merged, used, onlineAt: online ? now : old?.onlineAt ?? 0 });
       } catch (e) {
@@ -88,8 +89,22 @@ export function duration(ms) {
   return d ? two(d, "d", h % 24, "h") : h ? two(h, "h", m % 60, "m") : `${m}m`;
 }
 
-// → [{ id, name, left, resets, sub, old ("Last updated 2h ago", or null), windows: [{ name, left, resets }] }], the least left first.
+// What a window's pace comes to, in a sentence.
+export function paceText(w, now) {
+  const p = w.pace;
+  if (!p) return null;
+  if (p.state === "spent") return w.resets - now < 24 * 60 * 60_000 ? `Used up for another ${duration(w.resets - now)}` : `Used up until ${when(w.resets, now, duration)}`;
+  if (p.state === "soon") return "Too soon to tell the pace";
+  if (p.state === "again") return "Measuring the pace again since the reset";
+  if (p.state === "short") return `At this pace, runs out ${when(p.out, now, duration)}, ${duration(w.resets - p.out)} before it resets`;
+  return `At this pace, about ${figureText(Math.round(100 - p.end))} ${showsUsed() ? "used" : "left"} when it resets`;
+}
+// "runs out Fri", "runs out in 2h"
+export const riskText = (risk, now) => `runs out ${when(risk.out, now, (ms) => duration(ms).split(" ")[0]).replace(/^(\w{3})\w*day$/, "$1")}`;
+
+// → [{ id, name, left, resets, sub, risk, old ("Last updated 2h ago", or null), windows: [{ name, left, resets, pace }] }], the least left first.
 // left, resets and sub are the tightest window's. A window past its reset has no reading.
+// risk: { out, sub } of the window that runs out first before its reset, or null.
 export function providers(now = Date.now()) {
   const agents = shared(LIMITS)?.agents ?? {};
   return AGENTS.filter((a) => a.limits && agents[a.id] && isShown(a.id)).map(({ id, name }) => {
@@ -97,11 +112,13 @@ export function providers(now = Date.now()) {
     const windows = a.unlimited ? [{ name: "Unlimited plan", left: 100, resets: a.resets > now ? a.resets : null }]
       : a.windows.map((w) => {
         const over = w.resets != null && w.resets <= now;
-        return { name: w.group ? `${w.group} \u00b7 ${w.name}` : w.name, sub: w.group ?? "", left: over ? null : 100 - w.used, resets: over ? null : w.resets };
+        const pace = now - a.at > OLD ? null : paceOf(w, a.at, now);
+        return { pace, name: w.group ? `${w.group} \u00b7 ${w.name}` : w.name, sub: w.group ?? "", left: over ? null : 100 - w.used, resets: over ? null : w.resets };
       });
     const tight = windows.reduce((x, y) => ((y.left ?? 101) < (x.left ?? 101) ? y : x));
+    const risk = windows.filter((w) => w.pace?.state === "short").map((w) => ({ out: w.pace.out, sub: w.sub })).sort((x, y) => x.out - y.out)[0] ?? null;
     const old = !a.unlimited && now - a.at > OLD ? `Last updated ${duration(now - a.at)} ago` : null;
-    return { id, name, old, left: tight.left, resets: tight.resets, sub: tight.sub ?? "", windows };
+    return { id, name, old, risk, left: tight.left, resets: tight.resets, sub: tight.sub ?? "", windows };
   }).sort((a, b) => (a.left ?? 101) - (b.left ?? 101));
 }
 export const emptyText = () => (AGENTS.every((a) => !a.limits || !isShown(a.id)) ? "Limits hidden" : isBusy() ? "Reading limits\u2026" : "No usage reading yet");

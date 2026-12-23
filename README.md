@@ -8,6 +8,7 @@ A one-line bar along the bottom of the [Herdr](https://herdr.dev) window, showin
 
 - **One percentage per agent**, for its tightest limit. Red means 10% or less is left. Dimmed means it hasn't updated for 30 minutes. Hover for the rest.
 - **Click the bar** for a popup with every agent, the time to its next reset, and all its limits one click deeper.
+- **Pace:** if an agent will run out before its limit resets at the rate you're using it, the popup says when, such as "runs out Fri". Click the agent to see the pace of each limit.
 - **Usage details**, in the popup: a dialog with every limit as a bar, plus tokens and estimated API cost per agent over the last 24 hours, 3, 7 or 30 days.
 - **Left or Used:** switch the percentages at the top of the popup.
 - **Settings**, in the popup: which of the agents you use to show, and whether to check limits online.
@@ -46,6 +47,7 @@ It is an estimate of what the same tokens would cost through the API, not what y
 
 ## Limits
 
+- Pace assumes you keep using an agent at the same average rate, nights and weekends included. It shows once a tenth of the limit's time has passed. If a limit is reset early, it measures again from there, as long as the bar was running to see it before and after.
 - This computer only.
 - Tested on macOS and Windows with Herdr 0.1.21. Agents that run inside WSL aren't read yet.
 

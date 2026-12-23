@@ -46,6 +46,14 @@ export class Page {
       .child(div().absolute().left(0).top(0).h_full().w(`${figure(left) ?? 0}%`).rounded(h / 2).bg(t.muted));
   }
 
+  // A full-width meter with a mark where even use would be. `even` is percent used.
+  marked(t, left, even) {
+    const el = div().relative().w_full().child(this.meter(t, left));
+    if (even == null) return el;
+    return el.child(div().absolute().top(-3).left(`${figure(100 - even)}%`).w(6).h(11).ml(-3).flex().justify_center().bg(t.popover)
+      .child(div().w(2).h(11).rounded(1).bg(t.foreground)));
+  }
+
   // Left | Used, for every limit here and in the bar.
   figures(t) {
     return segmented(t, "usage-figures", [[false, "Left"], [true, "Used"]], showsUsed(), (used) => setShowsUsed(used)).mr(4);
