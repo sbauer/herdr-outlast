@@ -1,4 +1,4 @@
-// Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
+// Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // The popup over the bar: a row per agent, its limits one click deeper, and the settings.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";

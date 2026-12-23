@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
+// Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // Reads what the coding agents leave on this computer, and prints JSON.
 //   node collect.mjs limits [--online]   each agent's plan limits
 //   node collect.mjs history [--days N]  tokens and cost per hour, agent and model
@@ -120,7 +120,7 @@ function codexAsk() {
       const windows = [r.secondary, r.primary].filter(Boolean).map((w) => codexWindow(w.windowDurationMins, w.usedPercent, w.resetsAt));
       finish(resolve, windows.length ? { windows, at: Date.now() } : null);
     });
-    say({ id: 1, method: "initialize", params: { clientInfo: { name: "usage-bar", title: "Usage Bar", version: "1" } } });
+    say({ id: 1, method: "initialize", params: { clientInfo: { name: "usage-bar", title: "Outlast", version: "1" } } });
   });
 }
 

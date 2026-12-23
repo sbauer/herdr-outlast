@@ -1,4 +1,4 @@
-// Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
+// Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // API prices in dollars per million tokens: [input, cached input, output, cache write, 1h cache write].
 // `long` holds the prices of a request with more input than `over`. From the vendors' price pages,
 // 2026-12-23. After a change, raise VERSION so saved history is priced again.

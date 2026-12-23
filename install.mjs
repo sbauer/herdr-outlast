@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
+// Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // Copies the mod into Herdr and adds the bar to the bottom of the current layout.
 import fs from "node:fs";
 import os from "node:os";
@@ -32,7 +32,7 @@ function addBar(root) {
 }
 
 const [major, minor] = process.versions.node.split(".").map(Number);
-if (major < 22 || (major === 22 && minor < 13)) stop(`Usage Bar needs Node.js 22.13 or later. This is ${process.versions.node}.`);
+if (major < 22 || (major === 22 && minor < 13)) stop(`Outlast needs Node.js 22.13 or later. This is ${process.versions.node}.`);
 if (!fs.existsSync(path.join(HOME, "layouts"))) stop(`Can't find Herdr's folder at ${HOME}. Open Herdr once, then try again.`);
 
 let name = "main";

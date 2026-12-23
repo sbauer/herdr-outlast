@@ -1,4 +1,4 @@
-// Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
+// Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // What the popup and the details dialog share: refresh, meters and the Left / Used switch.
 import { div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";

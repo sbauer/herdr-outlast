@@ -1,4 +1,4 @@
-// Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
+// Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // Tokens and cost over time, per agent, on this computer.
 import { setShared, shared } from "herdr";
 import { AGENTS, collect } from "./usage.js";

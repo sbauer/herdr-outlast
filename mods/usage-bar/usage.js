@@ -1,4 +1,4 @@
-// Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
+// Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // The agents, their limits, and the settings. Everything shown comes through here.
 import { image, svg } from "gpui-kit";
 import { appHome, exec, notify, setShared, shared, theme } from "herdr";
