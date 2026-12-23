@@ -1,4 +1,4 @@
-// Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
+// Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // Whether a limit lasts until it resets, if you keep using it as you have so far.
 const HOUR = 3_600_000, DAY = 24 * HOUR;
 export const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

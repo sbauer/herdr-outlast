@@ -1,4 +1,4 @@
-// Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
+// Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // A line per agent over time, with the pointer's point read out.
 import { div, PathBuilder } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";

@@ -1,4 +1,4 @@
-// Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
+// Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // The bar along the bottom: "Remaining" or "Used", then each agent's tightest limit.
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";

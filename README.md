@@ -1,8 +1,8 @@
-# Usage Bar for Herdr
+# Outlast for Herdr
 
-A one-line bar along the bottom of the [Herdr](https://herdr.dev) window, showing how much of each coding agent's usage limit you have left.
+Will your limits outlast the week? A one-line usage bar along the bottom of the [Herdr](https://herdr.dev) window shows how much of each coding agent's limit you have left. Click it to see whether each one will last until it resets.
 
-![Usage Bar popup and bar](docs/bar-and-popup.png)
+![The bar and its popup](docs/bar-and-popup.png)
 
 *Example numbers.*
 
@@ -23,12 +23,14 @@ It works with Claude Code, Codex, GitHub Copilot CLI and Antigravity CLI. OpenCo
 You need macOS, Linux or Windows, [Node.js](https://nodejs.org) 22.13 or later, [Git](https://git-scm.com), and Herdr open. Then run:
 
 ```sh
-npx github:sbauer/herdr-usage-bar
+npx github:sbauer/herdr-outlast
 ```
 
 If PowerShell says running scripts is disabled, use `npx.cmd` instead of `npx`.
 
 That's all. There's nothing to set up for each agent: if you're signed in to its CLI, its limits show up. Run it again to update.
+
+Outlast used to be called Usage Bar. Its folder and settings keep the `usage-bar` name, so updating keeps your layout and choices.
 
 The installer copies the mod to `~/.config/herdr-app/mods/usage-bar` and adds the bar to the bottom of your layout. Herdr's built-in layouts can't be changed, so if you use one, it makes a copy, such as `main-usage`, and switches to that. If the layout is your own, it saves the old version beside it first.
 

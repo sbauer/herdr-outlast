@@ -1,8 +1,8 @@
-# Usage Bar
+# Outlast
 
-A single 30px line across the bottom of the window that says how much of each coding agent's limit is left. Clicking it opens a compact popup with the details.
+A single 30px line across the bottom of the window that says how much of each coding agent's limit is left. Clicking it opens a compact popup that also says whether each limit will last until it resets. The mod's folder and settings are named `usage-bar`.
 
-![Usage Bar](preview.png)
+![Outlast](preview.png)
 
 ## What you see
 

@@ -1,4 +1,4 @@
-// Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
+// Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // The details dialog: Limits, Usage (tokens) and Cost, the last two over a span you pick.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";

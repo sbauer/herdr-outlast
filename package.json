@@ -1,16 +1,16 @@
 {
-  "name": "herdr-usage-bar",
+  "name": "herdr-outlast",
   "version": "1.0.0",
-  "description": "One-line usage bar for Herdr: what's left on each coding agent's limit.",
+  "description": "One-line usage bar for Herdr: what's left on each coding agent's limit, and whether it lasts until the reset.",
   "license": "Apache-2.0",
-  "repository": "github:sbauer/herdr-usage-bar",
+  "repository": "github:sbauer/herdr-outlast",
   "type": "module",
   "private": true,
   "engines": {
     "node": ">=22.13"
   },
   "bin": {
-    "herdr-usage-bar": "install.mjs"
+    "herdr-outlast": "install.mjs"
   },
   "files": [
     "NOTICE",
