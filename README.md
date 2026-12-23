@@ -1,0 +1,56 @@
+# Usage Bar for Herdr
+
+A one-line bar along the bottom of the [Herdr](https://herdr.dev) window, showing how much of each coding agent's usage limit you have left.
+
+![Usage Bar popup and bar](docs/bar-and-popup.png)
+
+*Example numbers.*
+
+- **One percentage per agent**, for its tightest limit. Red means 10% or less is left. Dimmed means it hasn't updated for 30 minutes. Hover for the rest.
+- **Click the bar** for a popup with every agent, the time to its next reset, and all its limits one click deeper.
+- **Usage details**, in the popup: a dialog with every limit as a bar, plus tokens and estimated API cost per agent over the last 24 hours, 3, 7 or 30 days.
+- **Left or Used:** switch the percentages at the top of the popup.
+- **Settings**, in the popup: which of the agents you use to show, and whether to check limits online.
+
+![Usage details, showing tokens per agent over 3 days](docs/usage-details.png)
+
+It works with Claude Code, Codex, GitHub Copilot CLI and Antigravity CLI. OpenCode has no limits to show, but its tokens and cost are in Usage details.
+
+## Install
+
+You need macOS, Linux or Windows, [Node.js](https://nodejs.org) 22.13 or later, and Herdr open. Then run:
+
+```sh
+npx github:sbauer/herdr-usage-bar
+```
+
+That's all. There's nothing to set up for each agent: if you're signed in to its CLI, its limits show up. Run it again to update.
+
+The installer copies the mod to `~/.config/herdr-app/mods/usage-bar` and adds the bar to the bottom of your layout. Herdr's built-in layouts can't be changed, so if you use one, it makes a copy, such as `main-usage`, and switches to that. If the layout is your own, it saves the old version beside it first.
+
+**To remove it,** switch to another layout, then delete the copied layout from `~/.config/herdr-app/layouts`, the mod folder, and `~/.local/state/herdr-usage-bar`.
+
+## What it runs and reads
+
+- **Every five minutes, and when you open the popup:** the `claude`, `codex` and `agy` CLIs, which ask for your current limits with their own sign-in. This uses no tokens. Turn it off with "Check limits online" in Settings, but then Claude's and Antigravity's limits stop updating.
+- **Every minute:** limits that Codex and Copilot saved on this computer.
+- **When you open Usage details:** your agents' session files, for token counts. Hourly totals are kept in `~/.local/state/herdr-usage-bar`, so usage stays known after an agent deletes old sessions.
+
+It never reads your sign-in tokens, and it sends nothing anywhere itself.
+
+## About the cost
+
+It is an estimate of what the same tokens would cost through the API, not what your plan charges. Copilot logs a price with every call. The others use the vendors' list prices in [`prices.mjs`](mods/usage-bar/prices.mjs), checked on 2026-12-23. Models with no known price are left out, and the dialog says so. Requests an agent doesn't log can't be counted.
+
+## Limits
+
+- This computer only.
+- Tested on macOS with Herdr 0.1.21. Windows support is new. Agents that run inside WSL aren't read yet.
+
+## Credit
+
+Started from the Agent Usage mod in [Herdr Power Tools](https://github.com/stefanoginella/herdr-powertools) by Stefano Ginella, and since rewritten. The one-line style is inspired by [Orca](https://orca.dev). Not affiliated with Herdr or either project.
+
+## License
+
+[Apache-2.0](LICENSE)

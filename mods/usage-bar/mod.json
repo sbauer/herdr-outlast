@@ -1,0 +1,20 @@
+{
+  "place": "none",
+  "title": "Usage Bar",
+  "overlay": {
+    "kind": "dialog",
+    "width": 760,
+    "height": 540
+  },
+  "palette": [
+    {
+      "title": "Usage details",
+      "command": "mod.open",
+      "args": {
+        "name": "usage-bar"
+      },
+      "group": "Usage",
+      "words": "limits tokens cost"
+    }
+  ]
+}

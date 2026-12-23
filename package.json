@@ -1,0 +1,29 @@
+{
+  "name": "herdr-usage-bar",
+  "version": "1.0.0",
+  "description": "One-line usage bar for Herdr: what's left on each coding agent's limit.",
+  "license": "Apache-2.0",
+  "repository": "github:sbauer/herdr-usage-bar",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "herdr-usage-bar": "install.mjs"
+  },
+  "files": [
+    "NOTICE",
+    "install.mjs",
+    "mods"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
+  }
+}

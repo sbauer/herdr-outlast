@@ -1,0 +1,49 @@
+# Usage Bar
+
+A single 30px line across the bottom of the window that says how much of each coding agent's limit is left. Clicking it opens a compact popup with the details.
+
+![Usage Bar](preview.png)
+
+## What you see
+
+- **Bar:** full window width, 30px high, 16px side padding, a 1px `border` line on top, 12px text. "Remaining" (or "Used") in `dim`, then per agent a 14px icon and a medium-weight percentage, 16px apart, then a refresh button.
+- **Popup:** 420px wide, on top of the bar's left end. A header with "Usage", a Left / Used switch and refresh. A 44px row per agent: icon, name, time to reset, model group, a 36px meter, the percentage, a chevron. Then "Usage details" and "Settings".
+- **Agent page:** each of its limits with the time to reset, the percentage and a full-width meter.
+- **Settings page:** a switch per agent that has sessions on this computer or a limit to show, and one for online checks.
+- **Usage details:** a 760 by 540px dialog with three tabs. Limits has a section per agent and a line per limit: name, 8px meter, percentage, time to reset. Usage and Cost each have a total, a 24h / 3d / 7d / 30d switch, a chart with a 2px line per agent, and each agent's total under it.
+
+## How it behaves
+
+- The percentage is the agent's tightest limit, left by default. The least left comes first. Antigravity's model groups share one entry.
+- An unlimited Copilot plan has no percentage and counts as 100% left.
+- In the bar, a percentage is `foreground`, or `blocked` with 10% or less left. A dash means the limit has reset and there is no new reading. A reading older than 30 minutes is `dim` everywhere, and the tooltip says when it was last updated. The tooltip lists every limit.
+- Left / Used changes the bar and the popup, and is kept in shared `usage-bar.used`.
+- Escape or the back arrow leaves an inner page. Escape on the main page closes the popup. R refreshes.
+- In a chart, the pointer picks a point (an hour, 6 hours or a day): a hairline, a dot on each line and a box with every agent's value. A color belongs to an agent and never moves to another.
+- 1, 2 and 3 pick a tab. R refreshes. An agent hidden in Settings is hidden in every tab.
+- Agent status (working, blocked, done, idle) isn't shown.
+
+## Built from
+
+- Layout: a root `column` holding the old root's children in a `row`, then a `usage-bar` block of 30px.
+- `main.js`: the bar, and which view a copy of the mod draws (`props.role`).
+- `usage.js`: the agents, settings and readings. Only the bar reads limits, into shared `usage-bar.limits`, which redraws everything.
+- `popup.js` for the popup, `details.js` for the dialog, `page.js` for what they share.
+- `history.js` sums hourly rows by agent for each span, on the local calendar. `chart.js` draws the lines with `PathBuilder`.
+- `collect.mjs` runs in Node: `limits [--online]` and `history [--days N]`. `prices.mjs` has the API prices.
+
+## Watch out
+
+- A task started in the popup dies with it. Let the bar do the reading.
+- Claude's limits come from the text of `claude -p "/usage"`. If its wording changes, `claudeAsk` needs the same change.
+- Claude Code writes an answer several times, and forked sessions repeat old ones. Count each message id once.
+- Codex and Copilot count cached tokens as input. Take them out before pricing.
+- Say "no known price" instead of drawing $0.
+- Shipped layouts are restored on every start. Clone one first.
+
+## Done when
+
+- `herdr-app check mods/usage-bar` passes.
+- The percentages match what each agent's own usage screen says.
+- Folding or hiding the sidebar leaves the bar in place.
+- Clicking the bar opens the popup, flush with the bar on every page, and "Usage details" opens the dialog.
