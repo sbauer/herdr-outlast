@@ -30,23 +30,21 @@ If PowerShell says running scripts is disabled, use `npx.cmd` instead of `npx`.
 
 That's all. There's nothing to set up for each agent: if you're signed in to its CLI, its limits show up. Run it again to update.
 
-Outlast used to be called Usage Bar. Its folder and settings keep the `usage-bar` name, so updating keeps your layout and choices.
+The installer copies the mod to `~/.config/herdr-app/mods/outlast` and adds the bar to the bottom of your layout. Herdr's built-in layouts can't be changed, so if you use one, it makes a copy, such as `main-usage`, and switches to that. If the layout is your own, it saves the old version beside it first.
 
-The installer copies the mod to `~/.config/herdr-app/mods/usage-bar` and adds the bar to the bottom of your layout. Herdr's built-in layouts can't be changed, so if you use one, it makes a copy, such as `main-usage`, and switches to that. If the layout is your own, it saves the old version beside it first.
-
-**To remove it,** switch to another layout, then delete the copied layout from `~/.config/herdr-app/layouts`, the mod folder, and `~/.local/state/herdr-usage-bar`.
+**To remove it,** switch to another layout, then delete the copied layout from `~/.config/herdr-app/layouts`, the mod folder, and `~/.local/state/herdr-outlast`.
 
 ## What it runs and reads
 
 - **Every five minutes, and when you open the popup:** the `claude`, `codex` and `agy` CLIs, which ask for your current limits with their own sign-in. This uses no tokens. Turn it off with "Check limits online" in Settings, but then Claude's and Antigravity's limits stop updating.
 - **Every minute:** limits that Codex and Copilot saved on this computer.
-- **When you open Usage details:** your agents' session files, for token counts. Hourly totals are kept in `~/.local/state/herdr-usage-bar`, so usage stays known after an agent deletes old sessions.
+- **When you open Usage details:** your agents' session files, for token counts. Hourly totals are kept in `~/.local/state/herdr-outlast`, so usage stays known after an agent deletes old sessions.
 
 It never reads your sign-in tokens, and it sends nothing anywhere itself.
 
 ## About the cost
 
-It is an estimate of what the same tokens would cost through the API, not what your plan charges. Copilot logs a price with every call. The others use the vendors' list prices in [`prices.mjs`](mods/usage-bar/prices.mjs), checked on 2026-12-23. Models with no known price are left out, and the dialog says so. Requests an agent doesn't log can't be counted.
+It is an estimate of what the same tokens would cost through the API, not what your plan charges. Copilot logs a price with every call. The others use the vendors' list prices in [`prices.mjs`](mods/outlast/prices.mjs), checked on 2026-12-23. Models with no known price are left out, and the dialog says so. Requests an agent doesn't log can't be counted.
 
 ## Limits
 

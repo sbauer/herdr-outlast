@@ -22,7 +22,7 @@ export const SPANS = [
   { id: "7d", name: "7 days", step: "day", starts: (now) => steps(now, 7, 24) },
   { id: "30d", name: "30 days", step: "day", starts: (now) => steps(now, 30, 24) },
 ];
-const SPAN = "usage-bar.span";
+const SPAN = "outlast.span";
 export const currentSpan = () => SPANS.find((s) => s.id === shared(SPAN)) ?? SPANS[2];
 export const setSpan = (id) => setShared(SPAN, id);
 

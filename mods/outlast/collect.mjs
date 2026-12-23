@@ -14,7 +14,7 @@ import { VERSION, costOf } from "./prices.mjs";
 
 const HOME = os.homedir();
 const at = (...p) => path.join(HOME, ...p);
-export const STATE = process.env.USAGE_BAR_STATE || at(".local", "state", "herdr-usage-bar");
+export const STATE = process.env.OUTLAST_STATE || at(".local", "state", "herdr-outlast");
 const HOUR = 3_600_000;
 const WINDOWS = process.platform === "win32";
 
@@ -120,7 +120,7 @@ function codexAsk() {
       const windows = [r.secondary, r.primary].filter(Boolean).map((w) => codexWindow(w.windowDurationMins, w.usedPercent, w.resetsAt));
       finish(resolve, windows.length ? { windows, at: Date.now() } : null);
     });
-    say({ id: 1, method: "initialize", params: { clientInfo: { name: "usage-bar", title: "Outlast", version: "1" } } });
+    say({ id: 1, method: "initialize", params: { clientInfo: { name: "outlast", title: "Outlast", version: "1" } } });
   });
 }
 

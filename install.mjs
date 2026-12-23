@@ -22,13 +22,13 @@ function app(...args) {
 // and one path, quoted for it.
 const quoted = (text) => (SHELL ? `"${text}"` : text);
 
-const hasBar = (node) => node?.content?.mod === "usage-bar" || (node?.children ?? []).some(hasBar);
+const hasBar = (node) => node?.content?.mod === "outlast" || (node?.children ?? []).some(hasBar);
 
 // A bar under everything else. A column takes it as its last child, a row goes inside a column.
 function addBar(root) {
-  const bar = { id: "usage-bar", type: "block", size: { px: 30 }, content: { mod: "usage-bar" } };
+  const bar = { id: "outlast", type: "block", size: { px: 30 }, content: { mod: "outlast" } };
   if (root.type === "column") return { ...root, children: [...root.children, bar] };
-  return { ...root, type: "column", resizable: false, children: [{ id: "usage-bar-body", type: "row", children: root.children }, bar] };
+  return { ...root, type: "column", resizable: false, children: [{ id: "outlast-body", type: "row", children: root.children }, bar] };
 }
 
 const [major, minor] = process.versions.node.split(".").map(Number);
@@ -40,9 +40,9 @@ try { name = readJson(path.join(HOME, "shared.json")).layout ?? name; } catch {}
 const layout = readJson(layoutFile(name));
 if (!hasBar(layout) && !["row", "column"].includes(layout.type)) stop(`The layout "${name}" isn't a row or a column, so the bar can't be added. Switch to another layout, then try again.`);
 
-const mod = path.join(HOME, "mods", "usage-bar");
+const mod = path.join(HOME, "mods", "outlast");
 fs.rmSync(mod, { recursive: true, force: true });
-fs.cpSync(path.join(import.meta.dirname, "mods", "usage-bar"), mod, { recursive: true });
+fs.cpSync(path.join(import.meta.dirname, "mods", "outlast"), mod, { recursive: true });
 app("check", quoted(mod));
 console.log("Installed the mod.");
 
@@ -58,7 +58,7 @@ if (hasBar(layout)) {
     else app("do", "layout.clone", "--name", quoted(name), "--as", quoted(copy));
     name = copy;
   } else {
-    fs.copyFileSync(layoutFile(name), `${layoutFile(name)}.before-usage-bar`);
+    fs.copyFileSync(layoutFile(name), `${layoutFile(name)}.before-outlast`);
   }
   const current = readJson(layoutFile(name));
   if (!hasBar(current)) {
