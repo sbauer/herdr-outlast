@@ -3,7 +3,7 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { closeOverlay, theme } from "herdr";
-import { agentIcon, duration, emptyText, figureText, isOnline, isShown, providers, setOnline, setShown, usedAgents } from "./usage.js";
+import { agentIcon, duration, emptyText, figureText, isOnline, isShown, paceText, providers, riskText, setOnline, setShown, usedAgents } from "./usage.js";
 import { Page, glyph } from "./page.js";
 import { openDetails } from "./details.js";
 
@@ -47,21 +47,24 @@ export class Popup extends Page {
         .child(agentIcon(p.id, 14)))
       .child(div().flex_1().min_w(0).truncate().text_size(13).font_medium().child(p.name))
       .child(h_flex().flex_none().gap(8).text_size(11.5).text_color(t.muted)
-        .when(p.resets != null, (d) => d.child(div().child(duration(p.resets - now))))
-        .when(Boolean(p.sub), (d) => d.child(div().child(p.sub))))
+        .when(Boolean(p.risk), (d) => d.child(div().text_color(t.working).child(riskText(p.risk, now))))
+        .when(!p.risk && p.resets != null, (d) => d.child(div().child(duration(p.resets - now))))
+        .when(Boolean(p.risk?.sub ?? p.sub), (d) => d.child(div().child(p.risk?.sub ?? p.sub))))
       .child(this.meter(t, p.left, 36))
       .child(div().w(38).flex_none().text_right().text_size(13).font_medium().text_color(p.left == null || p.old ? t.dim : t.foreground)
         .child(figureText(p.left)))
       .child(glyph("chevron-right", 13).text_color(t.dim));
   }
 
-  limit(t, id, name, left, resets, now) {
+  limit(t, id, { name, left, resets, pace }, text, now) {
     return v_flex().id(id).flex_none().px(16).py(9).gap(7)
       .child(h_flex().items_center().gap(8)
         .child(div().flex_1().min_w(0).truncate().text_size(13).child(name))
         .when(resets != null, (d) => d.child(div().flex_none().text_size(11.5).text_color(t.muted).child(`resets in ${duration(resets - now)}`)))
         .child(div().w(38).flex_none().text_right().text_size(13).font_medium().child(figureText(left))))
-      .child(this.meter(t, left));
+      .child(this.marked(t, left, pace?.even))
+      .when(Boolean(text), (d) => d.child(div().text_size(11.5)
+        .text_color({ short: t.working, spent: t.blocked }[pace?.state] ?? t.muted).child(text)));
   }
 
   option(t, id, icon, name, detail, on, action) {
@@ -97,7 +100,11 @@ export class Popup extends Page {
     const p = list.find((x) => x.id === this.open) ?? null;
     const body = v_flex().id("usage-popup-body").flex_1().min_h(0).py(PAD).overflow_y_scroll();
     if (this.settings) this.options(t, body);
-    else if (p) p.windows.forEach((w, i) => body.child(this.limit(t, `usage-limit-${i}`, w.name, w.left, w.resets, now)));
+    else if (p) {
+      p.windows.forEach((w, i) => body.child(this.limit(t, `usage-limit-${i}`, w, paceText(w, now), now)));
+      if (p.windows.some((w) => w.pace?.even != null)) body.child(h_flex().flex_none().px(16).py(6).gap(8).items_center().text_size(11).text_color(t.muted)
+        .child(div().w(2).h(11).flex_none().rounded(1).bg(t.foreground)).child("Where even use would put you now"));
+    }
     else for (const x of list) body.child(this.row(t, x, now));
     if (!list.length && !this.settings) body.child(div().px(16).py(12).text_size(12.5).text_color(t.dim)
       .child(emptyText()));
