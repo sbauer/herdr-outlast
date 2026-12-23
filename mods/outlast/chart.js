@@ -8,7 +8,7 @@ import { settings, theme } from "herdr";
 // and color blindness, in this order.
 const COLORS = {
   dark: { codex: "#338ced", claude: "#e76624", copilot: "#00a888", opencode: "#d28e05", agy: "#e24d8b" },
-  light: { codex: "#257de0", claude: "#f47230", copilot: "#00b894", opencode: "#f2a600", agy: "#ee7fac" },
+  light: { codex: "#1f74d6", claude: "#dc5c1a", copilot: "#00967a", opencode: "#b07a00", agy: "#d84a86" },
 };
 // "light" or "dark", by the color things are drawn on.
 export function shade() {

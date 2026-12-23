@@ -259,6 +259,19 @@ const AGENTS = {
   },
 };
 
+// One reading at a time, or the slower of two could save over what the other found. The system
+// lets go of the lock when a process ends, however it ends.
+async function alone(job) {
+  const { DatabaseSync } = await import("node:sqlite");
+  fs.mkdirSync(STATE, { recursive: true, mode: 0o700 });
+  const lock = new DatabaseSync(path.join(STATE, "history.lock"));
+  try {
+    lock.exec("pragma busy_timeout = 100000");
+    lock.exec("begin immediate");
+    return await job();
+  } finally { lock.close(); }
+}
+
 // What was read is kept per file, by the hour, so only changed files are read again and usage
 // stays known after an agent deletes its old sessions.
 async function history(days) {
@@ -327,5 +340,5 @@ function save(file, value) {
 
 const [what, ...flags] = process.argv.slice(2);
 if (what === "limits") console.log(JSON.stringify(await limits(flags.includes("--online"))));
-else if (what === "history") console.log(JSON.stringify(await history(Number(flags[flags.indexOf("--days") + 1]) || 8)));
+else if (what === "history") console.log(JSON.stringify(await alone(() => history(Number(flags[flags.indexOf("--days") + 1]) || 8))));
 else { console.error("Usage: collect.mjs limits [--online] | history [--days N]"); process.exitCode = 2; }

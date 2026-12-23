@@ -47,18 +47,18 @@ export function pointTitle(span, d) {
   return `${DAYS[d.getDay()]}, ${date(d)}${hours ? `, ${clock(d.getHours())} \u2013 ${clock(d.getHours() + hours)}` : ""}`;
 }
 
-// → { starts: [Date], agents: [{ id, name, tokens: [], cost: [] or null, unpriced }] }
-// `cost` is null for an agent with no known price, and `unpriced` says some calls had none.
+// → { starts: [Date], agents: [{ id, name, tokens: [], cost: [] or null, unpriced: [] }] }
+// `cost` is null for an agent with no known price, and `unpriced` has the tokens that had none.
 export function summarize(rows, starts) {
   const agents = new Map(), empty = () => Array(starts.length).fill(0);
   for (const r of rows) {
     const i = starts.findLastIndex((d) => d.getTime() <= r.h);
     if (i < 0) continue;
-    if (!agents.has(r.agent)) agents.set(r.agent, { tokens: empty(), cost: empty(), priced: false, unpriced: false });
+    if (!agents.has(r.agent)) agents.set(r.agent, { tokens: empty(), cost: empty(), unpriced: empty(), priced: false });
     const a = agents.get(r.agent), tokens = r.in + r.out + r.cr + r.cw;
     a.tokens[i] += tokens;
     if (r.cost !== null) { a.cost[i] += r.cost; a.priced = true; }
-    else if (tokens > 0) a.unpriced = true;
+    else a.unpriced[i] += tokens;
   }
   return { starts, agents: AGENTS.filter((a) => agents.has(a.id)).map(({ id, name }) => {
     const { priced, ...a } = agents.get(id);

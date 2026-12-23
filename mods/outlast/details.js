@@ -103,7 +103,7 @@ export class Details extends Page {
     const seriesOf = (list) => list.filter((a) => !cost || a.cost).map((a) => ({ id: a.id, name: a.name, values: cost ? a.cost : a.tokens }));
     const agents = shown(data.agents), series = seriesOf(agents), days = shown(year.agents);
     el.child(h_flex().flex_none().items_center().child(h_flex().flex_1().gap(8).items_baseline()
-      .child(div().text_size(22).font_semibold().child(say(sum(series.flatMap((s) => s.values)))))
+      .child(div().text_size(22).font_semibold().child(agents.length && !series.length ? "\u2014" : say(sum(series.flatMap((s) => s.values)))))
       .child(div().text_size(12).text_color(t.muted).child(cost ? "at API prices, not what your plan charges" : "tokens")))
       .child(segmented(t, "usage-span", SPANS.map((s) => [s.id, s.id]), span.id, setSpan)));
     el.child(!agents.length ? this.note(t, `Nothing ran in the last ${span.name}`) : !series.length ? this.note(t, "No known price for these models")
@@ -115,8 +115,10 @@ export class Details extends Page {
         .child(div().text_color(t.muted).child(a.name))
         .child(div().font_medium().text_color(values ? t.foreground : t.dim).child(values ? say(sum(values)) : "no known price"));
     })));
-    const partial = cost ? days.filter((a) => a.unpriced).map((a) => a.name) : [];
+    const partial = cost && days.some((a) => a.cost) ? days.filter((a) => sum(a.unpriced) > 0).map((a) => a.name) : [];
+    const perDay = (key) => year.starts.map((_, i) => sum(days.map((a) => a[key][i])));
     el.child(this.years[kind].render(t, { starts: year.starts, series: seriesOf(days), title: (i) => pointTitle(YEAR, year.starts[i]), say,
+      used: perDay("tokens"), unpriced: cost ? perDay("unpriced") : [],
       without: partial.length ? `, without ${partial.join(" and ")} models with no known price` : "" }));
     if (this.error) el.child(div().flex_none().text_size(11).text_color(t.blocked).child(`Couldn't refresh: ${this.error}`));
     return el;

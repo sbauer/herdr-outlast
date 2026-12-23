@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 const root = path.join(import.meta.dirname, ".."), win = process.platform === "win32";
@@ -117,6 +117,21 @@ fs.rmSync(gone);
 const year = collect("history", "--days", "367").rows.filter((r) => r.agent === "claude").map((r) => [r.h, r.in]).sort((a, b) => a[0] - b[0]);
 assert.equal(year.length, 4);
 assert.deepEqual(year[0], [+past(100, 0), 2_000_000]);
+// A second reading waits for the first, then finds what it saved.
+const lock = new DatabaseSync(path.join(home, ".local", "state", "herdr-outlast", "history.lock"));
+lock.exec("begin immediate");
+const second = spawn(process.execPath, [path.join(root, "mods", "outlast", "collect.mjs"), "history", "--days", "367"], { env, stdio: ["ignore", "pipe", "ignore"] });
+let printed = "";
+second.stdout.on("data", (text) => { printed += text; });
+const ended = new Promise((r) => second.on("close", r));
+await new Promise((r) => setTimeout(r, 1500));
+assert.deepEqual([second.exitCode, printed], [null, ""], "did not wait");
+const store = path.join(home, ".local", "state", "herdr-outlast", "history.json"), kept = JSON.parse(fs.readFileSync(store, "utf8"));
+kept.files.other = { stamp: "x", agent: "codex", rows: [[Math.floor(now / 3_600_000), "y", 7, 0, 0, 0, null]] };
+fs.writeFileSync(store, JSON.stringify(kept));
+lock.close();
+assert.equal(await ended, 0);
+assert.ok(JSON.parse(printed).rows.some((r) => r.model === "y" && r.in === 7), "missed what the first saved");
 console.log("ok history");
 
 // The year graph
@@ -137,6 +152,7 @@ const some = digest([0, 0, 1, 0, 2, 3, 1000]);
 assert.deepEqual(some.levels, [null, null, 1, 0, 2, 3, 4]);
 assert.deepEqual([some.first, some.active], [2, 4]);
 assert.deepEqual(digest([0, 0]), { first: -1, active: 0, levels: [null, null] });
+assert.deepEqual(digest([0, 0, 0, 5], [0, 9, 0, 9]), { first: 1, active: 2, levels: [null, 0, 0, 4] }, "use with no known price");
 console.log("ok year graph");
 
 // Installer

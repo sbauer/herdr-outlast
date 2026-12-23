@@ -21,10 +21,11 @@ export function dayAt(starts, column, row) {
 
 // Each day's level: null before the first day with any use, 0 for none, then 1 to 4 by quarter of
 // your own active days, so one huge day doesn't wash out the rest.
-export function digest(totals) {
-  const active = totals.filter((v) => v > 0).sort((a, b) => a - b), first = totals.findIndex((v) => v > 0);
+// `used` says which days had any use, where a total can't: one with no known price.
+export function digest(totals, used = totals) {
+  const active = totals.filter((v) => v > 0).sort((a, b) => a - b), first = used.findIndex((v) => v > 0);
   const quarter = (q) => active[Math.floor(q * active.length)];
   const cuts = [quarter(0.25), quarter(0.5), quarter(0.75)];
-  return { first, active: active.length,
+  return { first, active: used.filter((v) => v > 0).length,
     levels: totals.map((v, i) => (first < 0 || i < first ? null : v > 0 ? 1 + cuts.filter((c) => v >= c).length : 0)) };
 }
