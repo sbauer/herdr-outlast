@@ -9,9 +9,10 @@ A one-line bar along the bottom of the [Herdr](https://herdr.dev) window, showin
 - **One percentage per agent**, for its tightest limit. Red means 10% or less is left. Dimmed means it hasn't updated for 30 minutes. Hover for the rest.
 - **Click the bar** for a popup with every agent, the time to its next reset, and all its limits one click deeper.
 - **Pace:** if an agent will run out before its limit resets at the rate you're using it, the popup says when, such as "runs out Fri". Click the agent to see the pace of each limit.
+- **Low limit alerts:** a notification in Herdr when a limit has 10% or less left, once until it resets.
 - **Usage details**, in the popup: a dialog with every limit as a bar, plus tokens and estimated API cost per agent over the last 24 hours, 3, 7 or 30 days.
 - **Left or Used:** switch the percentages at the top of the popup.
-- **Settings**, in the popup: which of the agents you use to show, and whether to check limits online.
+- **Settings**, in the popup: which of the agents you use to show, low limit alerts, and whether to check limits online.
 
 ![Usage details, showing tokens per agent over 3 days](docs/usage-details.png)
 

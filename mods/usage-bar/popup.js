@@ -3,7 +3,7 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { closeOverlay, theme } from "herdr";
-import { agentIcon, duration, emptyText, figureText, isOnline, isShown, paceText, providers, riskText, setOnline, setShown, usedAgents } from "./usage.js";
+import { LOW, agentIcon, duration, emptyText, figureText, isAlerting, isOnline, isShown, paceText, providers, riskText, setAlerting, setOnline, setShown, usedAgents } from "./usage.js";
 import { Page, glyph } from "./page.js";
 import { openDetails } from "./details.js";
 
@@ -84,8 +84,9 @@ export class Popup extends Page {
       const on = isShown(id);
       body.child(this.option(t, `usage-show-${id}`, id, name, "", on, () => setShown(id, !on)));
     }
-    const online = isOnline();
+    const online = isOnline(), alerts = isAlerting();
     return body.child(div().h(1).flex_none().mx(16).my(5).bg(t.border))
+      .child(this.option(t, "usage-alerts", null, "Low limit alerts", `Once, when a limit has ${LOW}% left`, alerts, () => setAlerting(!alerts)))
       .child(this.option(t, "usage-online", null, "Check limits online", "Asks the Claude, Codex and Antigravity CLIs", online, () => setOnline(!online)));
   }
 

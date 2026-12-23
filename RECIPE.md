@@ -9,7 +9,7 @@ A single 30px line across the bottom of the window that says how much of each co
 - **Bar:** full window width, 30px high, 16px side padding, a 1px `border` line on top, 12px text. "Remaining" (or "Used") in `dim`, then per agent a 14px icon and a medium-weight percentage, 16px apart, then a refresh button.
 - **Popup:** 420px wide, on top of the bar's left end. A header with "Usage", a Left / Used switch and refresh. A 44px row per agent: icon, name, time to reset, model group, a 36px meter, the percentage, a chevron. If a limit runs out before its reset at the current pace, "runs out Fri" in `working` takes the place of the time to reset. Then "Usage details" and "Settings".
 - **Agent page:** each of its limits with the time to reset, the percentage, a full-width meter and a sentence on its pace. A 2px mark on the meter is where even use would be now, explained in a line at the end.
-- **Settings page:** a switch per agent that has sessions on this computer or a limit to show, and one for online checks.
+- **Settings page:** a switch per agent that has sessions on this computer or a limit to show, one for low limit alerts and one for online checks.
 - **Usage details:** a 760 by 540px dialog with three tabs. Limits has a section per agent and a line per limit: name, 8px meter, percentage, time to reset. Usage and Cost each have a total, a 24h / 3d / 7d / 30d switch, a chart with a 2px line per agent, and each agent's total under it.
 
 ## How it behaves
@@ -18,6 +18,7 @@ A single 30px line across the bottom of the window that says how much of each co
 - An unlimited Copilot plan has no percentage and counts as 100% left.
 - In the bar, a percentage is `foreground`, or `blocked` with 10% or less left. A dash means the limit has reset and there is no new reading. A reading older than 30 minutes is `dim` everywhere, and the tooltip says when it was last updated. The tooltip lists every limit.
 - Pace is the average since the window began, or since an early reset: use that fell 5 points or more while the reset time stayed. It says nothing until a tenth of the window is measured, or when the reading is older than 30 minutes. The bar itself never shows it.
+- When a limit has 10% or less left, `notify` says so: "Claude: 8% left", "Weekly limit, resets in 1d 4h". A click opens Usage details. It comes once per limit until that resets, never for a hidden agent, and can be turned off in Settings.
 - Left / Used changes the bar and the popup, and is kept in shared `usage-bar.used`.
 - Escape or the back arrow leaves an inner page. Escape on the main page closes the popup. R refreshes.
 - In a chart, the pointer picks a point (an hour, 6 hours or a day): a hairline, a dot on each line and a box with every agent's value. A color belongs to an agent and never moves to another.

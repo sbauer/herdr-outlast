@@ -54,7 +54,7 @@ assert.throws(() => process.kill(Number(fs.readFileSync(path.join(home, "codex.p
 console.log("ok limits");
 
 // Pace
-const { paceOf, track, when } = await import(pathToFileURL(path.join(root, "mods", "usage-bar", "pace.js")));
+const { paceOf, tell, track, when } = await import(pathToFileURL(path.join(root, "mods", "usage-bar", "pace.js")));
 const HOUR = 3_600_000, t0 = Date.UTC(2026, 11, 23, 21), weekly = (used, left, more) => ({ name: "Week", used, resets: t0 + left * HOUR, ...more });
 const pace = (w, at = t0) => paceOf(w, at, t0);
 const early = pace(weekly(62, 89));
@@ -79,6 +79,13 @@ assert.equal(track(read(45, 0), read(43, 1)).windows[0].from, undefined, "a smal
 assert.equal(track(later, read(2, 101, 268)).windows[0].from, undefined);
 assert.equal(track(undefined, read(5, 0)).windows[0].from, undefined);
 assert.deepEqual([when(t0 + 2 * HOUR, t0, (ms) => `${ms / HOUR}h`), when(new Date(2026, 11, 25, 12).getTime(), new Date(2026, 11, 23, 12).getTime()), when(new Date(2027, 0, 9, 12).getTime(), new Date(2026, 11, 23, 12).getTime())], ["in 2h", "Friday", "Jan 9"]);
+// One alert per limit until it resets, on time or early.
+const alerts = (agent) => tell(agent, 10, agent.at).found.length;
+const low = track(read(80, 0), read(91, 1)), told = tell(low, 10, low.at).agent;
+assert.deepEqual([alerts(read(89, 0)), alerts(low), alerts(told), alerts(track(told, read(99, 2)))], [0, 1, 0, 0]);
+assert.equal(alerts(track(track(told, read(0, 3)), read(95, 4))), 1, "again after an early reset");
+assert.equal(alerts(track(told, read(95, 101, 268))), 1, "again in the next window");
+assert.equal(alerts({ at: t0, windows: [{ name: "Week", used: 95, resets: null }, weekly(95, -1)] }), 0);
 console.log("ok pace");
 
 // History

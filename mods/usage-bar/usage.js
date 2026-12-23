@@ -1,8 +1,8 @@
 // Usage Bar for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // The agents, their limits, and the settings. Everything shown comes through here.
 import { image, svg } from "gpui-kit";
-import { appHome, exec, setShared, shared, theme } from "herdr";
-import { paceOf, track, when } from "./pace.js";
+import { appHome, exec, notify, setShared, shared, theme } from "herdr";
+import { paceOf, tell, track, when } from "./pace.js";
 
 export const AGENTS = [
   { id: "claude", name: "Claude", icon: "icons/claude.svg", limits: true },
@@ -20,7 +20,7 @@ export function agentIcon(id, size) {
 }
 
 // Shared values: herdr keeps them, and draws every mod again when one changes.
-const USED = "usage-bar.used", HIDDEN = "usage-bar.hidden", ONLINE = "usage-bar.online", LIMITS = "usage-bar.limits";
+const USED = "usage-bar.used", HIDDEN = "usage-bar.hidden", ONLINE = "usage-bar.online", ALERTS = "usage-bar.alerts", LIMITS = "usage-bar.limits";
 export const showsUsed = () => shared(USED) === true;
 export const setShowsUsed = (on) => setShared(USED, on);
 export const isShown = (id) => shared(HIDDEN)?.[id] !== true;
@@ -36,6 +36,9 @@ export function setOnline(on) {
   if (on) refresh();
 }
 
+export const isAlerting = () => shared(ALERTS) !== false;
+export const setAlerting = (on) => setShared(ALERTS, on);
+
 export async function collect(args, timeout) {
   const r = await exec("node", [`${appHome()}/mods/usage-bar/collect.mjs`, ...args], { timeout });
   if (r.code !== 0) throw new Error((r.stderr || "The collector failed").trim().split("\n")[0]);
@@ -49,6 +52,15 @@ export const isBusy = () => wanted || busy;
 export function refresh() { wanted = true; }
 // On opening the popup: only if the reading isn't fresh.
 export function freshen() { if (Date.now() - (shared(LIMITS)?.onlineAt ?? 0) > EVERY) wanted = true; }
+
+// "Claude: 8% left", "Weekly limit, resets in 1d 4h". A click opens Usage details.
+function alertFor(name, w, now) {
+  const kind = { Week: "weekly", Month: "monthly" }[w.name] ?? w.name;
+  const limit = `${w.group ? `${w.group} ${kind}` : kind[0].toUpperCase() + kind.slice(1)} limit`;
+  return { title: w.used >= 100 ? `${name}: used up` : `${name}: ${figureText(100 - w.used)} ${showsUsed() ? "used" : "left"}`,
+    body: `${limit}, resets in ${duration(w.resets - now)}`, level: w.used >= 100 ? "error" : "warning", timeout: 10_000,
+    action: { name: "mod.open", args: { name: "usage-bar" } } };
+}
 
 export function follow(cx) {
   busy = false;
@@ -65,8 +77,16 @@ export function follow(cx) {
         // An agent that didn't answer keeps its last reading, and an older one never wins.
         const merged = { ...old?.agents };
         for (const [id, a] of Object.entries(agents)) if (!(merged[id]?.at > a.at)) merged[id] = track(merged[id], a);
+        const alerts = [];
+        if (isAlerting()) for (const { id, name } of AGENTS) {
+          if (!merged[id] || !isShown(id)) continue;
+          const { found, agent } = tell(merged[id], LOW, now);
+          merged[id] = agent;
+          alerts.push(...found.map((w) => alertFor(name, w, now)));
+        }
         busy = false;
         setShared(LIMITS, { agents: merged, used, onlineAt: online ? now : old?.onlineAt ?? 0 });
+        for (const alert of alerts) notify(alert);
       } catch (e) {
         console.error(`usage-bar: ${e?.message ?? e}`);
       }
