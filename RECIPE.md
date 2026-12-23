@@ -22,7 +22,8 @@ A single 30px line across the bottom of the window that says how much of each co
 - Left / Used changes the bar and the popup, and is kept in shared `outlast.used`.
 - Escape or the back arrow leaves an inner page. Escape on the main page closes the popup. R refreshes.
 - In a chart, the pointer picks a point (an hour, 6 hours or a day): a hairline, a dot on each line and a box with every agent's value. A color belongs to an agent and never moves to another.
-- A day's square has one of four purple shades, by quarter of your own active days, or `hover` for no use. Days before the first use are outlined. The pointer's day has a ring, and a box above the graph with its total and each agent's part.
+- A day's square has one of four purple shades, by quarter of your own active days, or `hover` for no use. Days before the first use are outlined. The pointer's day has a ring, and a box above the graph with its total and each agent's part. The arrow keys pick a day too: up and down by a day, left and right by a week, starting from today. The graph and the picked day are labeled for screen readers.
+- The line chart is at least 150px high. In a short window, Usage and Cost scroll.
 - 1, 2 and 3 pick a tab. R refreshes. An agent hidden in Settings is hidden in every tab.
 - Agent status (working, blocked, done, idle) isn't shown.
 

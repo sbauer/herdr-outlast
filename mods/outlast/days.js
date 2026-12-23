@@ -19,6 +19,15 @@ export function dayAt(starts, column, row) {
   return column >= 0 && row >= 0 && row < 7 && i >= 0 && i < starts.length ? i : null;
 }
 
+// The day an arrow key moves to, starting from today: up and down by a day, left and right by a
+// week. It stays put at either end. Null for any other key.
+export function dayFrom(i, key, count) {
+  const by = { up: -1, down: 1, left: -7, right: 7 }[key];
+  if (!by) return null;
+  if (i === null) return count - 1;
+  return i + by >= 0 && i + by < count ? i + by : i;
+}
+
 // Each day's level: null before the first day with any use, 0 for none, then 1 to 4 by quarter of
 // your own active days, so one huge day doesn't wash out the rest.
 // `used` says which days had any use, where a total can't: one with no known price.

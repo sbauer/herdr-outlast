@@ -1,11 +1,11 @@
 // Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // The details dialog: Limits, Usage (tokens) and Cost, the last two over a span you pick.
 import { div } from "gpui-kit";
-import { h_flex, v_flex } from "gpui-base";
+import { ScrollHandle, h_flex, v_flex } from "gpui-base";
 import { closeOverlay, openOverlay, settings, theme } from "herdr";
 import { agentIcon, duration, emptyText, figureText, isBusy, isShown, providers } from "./usage.js";
 import { Page, glyph, segmented } from "./page.js";
-import { Chart, colorOf } from "./chart.js";
+import { Chart, LEAST, colorOf } from "./chart.js";
 import { Calendar } from "./calendar.js";
 import { SPANS, YEAR, axisLabels, currentSpan, pointTitle, readHistory, setSpan, summarize } from "./history.js";
 
@@ -42,7 +42,13 @@ export class Details extends Page {
     this.charts = { usage: new Chart(), cost: new Chart() };
     this.cuts = new Map();
     this.years = { usage: new Calendar(), cost: new Calendar() };
+    this.scroll = ScrollHandle.new();
     this.load(cx);
+  }
+
+  close() {
+    super.close();
+    this.scroll.release();
   }
 
   load(cx) {
@@ -80,7 +86,7 @@ export class Details extends Page {
   }
 
   note(t, text) {
-    return div().flex_1().flex().items_center().justify_center().text_size(12.5).text_color(t.dim).child(text);
+    return div().flex_1().min_h(LEAST).flex().items_center().justify_center().text_size(12.5).text_color(t.dim).child(text);
   }
 
   // The history cut to a span, once per reading.
@@ -94,9 +100,9 @@ export class Details extends Page {
   }
 
   // One tab over time: the total, a line per agent, each agent's total, and under them a year of
-  // days, which stays where it is when the span changes.
+  // days, which stays where it is when the span changes. In a short window it scrolls.
   history(t, kind) {
-    const el = v_flex().id(`usage-tab-${kind}`).flex_1().min_h(0).px(20).pt(16).pb(28).gap(12);
+    const el = v_flex().id(`usage-tab-${kind}`).flex_1().min_h(0).px(20).pt(16).pb(28).gap(12).overflow_y_scroll().track_scroll(this.scroll);
     if (!last) return el.child(this.note(t, this.error ?? "Reading your usage\u2026"));
     const cost = kind === "cost", say = cost ? dollars : tokens, span = currentSpan(), data = this.cut(span), year = this.cut(YEAR);
     const shown = (list) => list.filter((a) => isShown(a.id) && sum(a.tokens) + sum(a.cost ?? []) > 0);
@@ -108,6 +114,7 @@ export class Details extends Page {
       .child(segmented(t, "usage-span", SPANS.map((s) => [s.id, s.id]), span.id, setSpan)));
     el.child(!agents.length ? this.note(t, `Nothing ran in the last ${span.name}`) : !series.length ? this.note(t, "No known price for these models")
       : this.charts[kind].render(t, `${kind}-${data.id}`, { labels: axisLabels(span, data.starts), title: (i) => pointTitle(span, data.starts[i]), series, say, axis: cost ? dollarTick : tokens }));
+    this.yearAt = agents.length ? 3 : 2; // the year's place among these children
     if (agents.length) el.child(h_flex().flex_none().flex_wrap().gap(20).text_size(12).children(agents.map((a) => {
       const values = cost ? a.cost : a.tokens;
       return h_flex().gap(7).items_center()
@@ -130,6 +137,11 @@ export class Details extends Page {
       .on_key_down((e, cx) => {
         const tab = TABS[Number(e.key) - 1]?.[0];
         if (tab) { cx.stop_propagation(); this.tab = tab; cx.notify(); }
+        if (last && this.years[this.tab] && e.keystroke === e.key && this.years[this.tab].press(e.key, this.cut(YEAR).starts.length)) {
+          cx.stop_propagation();
+          this.scroll.scroll_to_item(this.yearAt);
+          cx.notify();
+        }
         if (e.key === "r") { cx.stop_propagation(); this.refresh(cx); }
       })
       .child(h_flex().h(54).flex_none().pl(20).pr(12).gap(8).items_center().border_b(1).border_color(t.border)

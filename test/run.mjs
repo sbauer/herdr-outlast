@@ -135,7 +135,7 @@ assert.ok(JSON.parse(printed).rows.some((r) => r.model === "y" && r.in === 7), "
 console.log("ok history");
 
 // The year graph
-const { dayAt, digest, placeOf, yearStarts } = await import(pathToFileURL(path.join(root, "mods", "outlast", "days.js")));
+const { dayAt, dayFrom, digest, placeOf, yearStarts } = await import(pathToFileURL(path.join(root, "mods", "outlast", "days.js")));
 for (const today of [new Date(2026, 11, 23, 16), new Date(2026, 11, 26, 23), new Date(2026, 11, 27), new Date(2028, 1, 29, 12)]) {
   const starts = yearStarts(+today);
   assert.deepEqual([starts.length, starts.at(-1).toDateString()], [365, today.toDateString()]);
@@ -148,6 +148,8 @@ for (const today of [new Date(2026, 11, 23, 16), new Date(2026, 11, 26, 23), new
   });
   assert.deepEqual([dayAt(starts, -1, 6), dayAt(starts, 53, 0), dayAt(starts, 3, 7)], [null, null, null]);
 }
+assert.deepEqual([[null, "left"], [364, "up"], [364, "left"], [300, "right"], [300, "down"]].map(([i, key]) => dayFrom(i, key, 365)), [364, 363, 357, 307, 301]);
+assert.deepEqual([[364, "down"], [360, "right"], [0, "up"], [6, "left"], [5, "r"]].map(([i, key]) => dayFrom(i, key, 365)), [364, 360, 0, 6, null], "at the ends, and other keys");
 const some = digest([0, 0, 1, 0, 2, 3, 1000]);
 assert.deepEqual(some.levels, [null, null, 1, 0, 2, 3, 4]);
 assert.deepEqual([some.first, some.active], [2, 4]);

@@ -11,7 +11,7 @@ Will your limits outlast the week? A one-line usage bar along the bottom of the 
 - **Pace:** if an agent will run out before its limit resets at the rate you're using it, the popup says when, such as "runs out Fri". Click the agent to see the pace of each limit.
 - **Low limit alerts:** a notification in Herdr when a limit has 10% or less left, once until it resets.
 - **Usage details**, in the popup: a dialog with every limit as a bar, plus tokens and estimated API cost per agent over the last 24 hours, 3, 7 or 30 days.
-- **A year at a glance:** under the chart, a square for each day of the past year, stronger the more you used compared with your other days. Hover over a day for its total and each agent's share.
+- **A year at a glance:** under the chart, a square for each day of the past year, stronger the more you used compared with your other days. Hover over a day, or pick one with the arrow keys, for its total and each agent's share.
 - **Left or Used:** switch the percentages at the top of the popup.
 - **Settings**, in the popup: which of the agents you use to show, low limit alerts, and whether to check limits online.
 

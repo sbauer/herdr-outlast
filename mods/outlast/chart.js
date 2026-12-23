@@ -18,6 +18,7 @@ export function shade() {
 export const colorOf = (id) => COLORS[shade()][id];
 
 const LEFT = 52, RIGHT = 14, TOP = 10, BOTTOM = 24, TIP = 200;
+export const LEAST = 150; // the least height it's drawn at
 
 // A round top for the axis, in four steps or five.
 export function niceMax(v) {
@@ -49,7 +50,7 @@ export class Chart {
     const count = labels.length;
     if (this.hover >= count) this.hover = null;
     const zoom = Number(settings()?.zoom) || 1;
-    const box = div().id(`usage-chart-${id}`).relative().w_full().flex_1().min_h(0).on_size_change((s, cx) => {
+    const box = div().id(`usage-chart-${id}`).relative().w_full().flex_1().min_h(LEAST).on_size_change((s, cx) => {
       const next = { w: Math.round(s.width / zoom), h: Math.round(s.height / zoom) };
       if (this.size?.w !== next.w || this.size?.h !== next.h) { this.size = next; cx.notify(); }
     });
