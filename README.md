@@ -18,11 +18,13 @@ It works with Claude Code, Codex, GitHub Copilot CLI and Antigravity CLI. OpenCo
 
 ## Install
 
-You need macOS, Linux or Windows, [Node.js](https://nodejs.org) 22.13 or later, and Herdr open. Then run:
+You need macOS, Linux or Windows, [Node.js](https://nodejs.org) 22.13 or later, [Git](https://git-scm.com), and Herdr open. Then run:
 
 ```sh
 npx github:sbauer/herdr-usage-bar
 ```
+
+If PowerShell says running scripts is disabled, use `npx.cmd` instead of `npx`.
 
 That's all. There's nothing to set up for each agent: if you're signed in to its CLI, its limits show up. Run it again to update.
 
@@ -45,7 +47,7 @@ It is an estimate of what the same tokens would cost through the API, not what y
 ## Limits
 
 - This computer only.
-- Tested on macOS with Herdr 0.1.21. Windows support is new. Agents that run inside WSL aren't read yet.
+- Tested on macOS with Herdr 0.1.21, and on Windows. Agents that run inside WSL aren't read yet.
 
 ## Credit
 
