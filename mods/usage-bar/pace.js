@@ -16,15 +16,23 @@ function began(name, resets) {
 }
 
 // An agent's new reading, with `from: { at, used }` on each window that was reset before its
-// time: its use fell but its reset time stayed. The pace is measured from there.
+// time: its use fell but its reset time stayed. The pace is measured from there. `told`, that its
+// alert was sent, stays until either kind of reset.
 export function track(old, agent) {
   const windows = agent.windows.map((w) => {
     const was = old?.windows.find((x) => x.name === w.name && x.group === w.group);
     if (!was || w.resets == null || !(Math.abs(w.resets - was.resets) < SAME)) return w;
-    const from = was.used - w.used >= DROP ? { at: agent.at, used: w.used } : was.from;
-    return from ? { ...w, from } : w;
+    if (was.used - w.used >= DROP) return { ...w, from: { at: agent.at, used: w.used } };
+    return { ...w, ...(was.from && { from: was.from }), ...(was.told && { told: true }) };
   });
   return { ...agent, windows };
+}
+
+// → { found, agent }: the windows with `low` percent or less left that no alert was sent for, and
+// the agent with those marked `told`.
+export function tell(agent, low, now) {
+  const found = agent.windows.filter((w) => w.resets > now && 100 - w.used <= low && !w.told);
+  return { found, agent: { ...agent, windows: agent.windows.map((w) => (found.includes(w) ? { ...w, told: true } : w)) } };
 }
 
 // A window read at `at` → null, or { state, even, out, end }.

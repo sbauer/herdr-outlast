@@ -3,13 +3,16 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { closeOverlay, theme } from "herdr";
-import { agentIcon, duration, emptyText, figureText, isOnline, isShown, paceText, providers, riskText, setOnline, setShown, usedAgents } from "./usage.js";
+import { LOW, agentIcon, duration, emptyText, figureText, isAlerting, isOnline, isShown, paceText, providers, riskText, setAlerting, setOnline, setShown, usedAgents } from "./usage.js";
 import { Page, glyph } from "./page.js";
 import { openDetails } from "./details.js";
 
 export const WIDTH = 420;
 const HEAD = 46, ROW = 44, LINK = 42, PAD = 6;
-export const heightFor = (count) => HEAD + Math.max(2, count) * ROW + 2 * LINK + 2 * PAD + 3;
+const RULE = 11; // the line in Settings, with the space around it
+// Tall enough for the list of agents and for Settings: a switch per agent and two more.
+export const popupHeight = () => HEAD + 2 * PAD + 3
+  + Math.max(Math.max(2, providers().length) * ROW + 2 * LINK, (usedAgents().length + 2) * ROW + RULE);
 
 export class Popup extends Page {
   constructor(overlay, height, cx) {
@@ -84,8 +87,9 @@ export class Popup extends Page {
       const on = isShown(id);
       body.child(this.option(t, `usage-show-${id}`, id, name, "", on, () => setShown(id, !on)));
     }
-    const online = isOnline();
+    const online = isOnline(), alerts = isAlerting();
     return body.child(div().h(1).flex_none().mx(16).my(5).bg(t.border))
+      .child(this.option(t, "usage-alerts", null, "Low limit alerts", `Once, when a limit has ${LOW}% left`, alerts, () => setAlerting(!alerts)))
       .child(this.option(t, "usage-online", null, "Check limits online", "Asks the Claude, Codex and Antigravity CLIs", online, () => setOnline(!online)));
   }
 
