@@ -14,7 +14,7 @@ const TABS = [["limits", "Limits"], ["usage", "Usage"], ["cost", "Cost"]];
 export function openDetails() {
   const zoom = Number(settings()?.zoom) || 1;
   const height = Math.min(HEIGHT, Math.floor((globalThis.window?.viewport_size?.().height ?? 900) / zoom * 0.9));
-  openOverlay({ mod: "usage-bar", kind: "dialog", width: WIDTH, height, props: { role: "details", height } });
+  openOverlay({ mod: "outlast", kind: "dialog", width: WIDTH, height, props: { role: "details", height } });
 }
 
 // 412M, 5.1M, 28K

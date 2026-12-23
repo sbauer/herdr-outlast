@@ -20,7 +20,7 @@ export function agentIcon(id, size) {
 }
 
 // Shared values: herdr keeps them, and draws every mod again when one changes.
-const USED = "usage-bar.used", HIDDEN = "usage-bar.hidden", ONLINE = "usage-bar.online", ALERTS = "usage-bar.alerts", LIMITS = "usage-bar.limits";
+const USED = "outlast.used", HIDDEN = "outlast.hidden", ONLINE = "outlast.online", ALERTS = "outlast.alerts", LIMITS = "outlast.limits";
 export const showsUsed = () => shared(USED) === true;
 export const setShowsUsed = (on) => setShared(USED, on);
 export const isShown = (id) => shared(HIDDEN)?.[id] !== true;
@@ -40,7 +40,7 @@ export const isAlerting = () => shared(ALERTS) !== false;
 export const setAlerting = (on) => setShared(ALERTS, on);
 
 export async function collect(args, timeout) {
-  const r = await exec("node", [`${appHome()}/mods/usage-bar/collect.mjs`, ...args], { timeout });
+  const r = await exec("node", [`${appHome()}/mods/outlast/collect.mjs`, ...args], { timeout });
   if (r.code !== 0) throw new Error((r.stderr || "The collector failed").trim().split("\n")[0]);
   return JSON.parse(r.stdout);
 }
@@ -59,7 +59,7 @@ function alertFor(name, w, now) {
   const limit = `${w.group ? `${w.group} ${kind}` : kind[0].toUpperCase() + kind.slice(1)} limit`;
   return { title: w.used >= 100 ? `${name}: used up` : `${name}: ${figureText(100 - w.used)} ${showsUsed() ? "used" : "left"}`,
     body: `${limit}, resets in ${duration(w.resets - now)}`, level: w.used >= 100 ? "error" : "warning", timeout: 10_000,
-    action: { name: "mod.open", args: { name: "usage-bar" } } };
+    action: { name: "mod.open", args: { name: "outlast" } } };
 }
 
 export function follow(cx) {
@@ -88,7 +88,7 @@ export function follow(cx) {
         setShared(LIMITS, { agents: merged, used, onlineAt: online ? now : old?.onlineAt ?? 0 });
         for (const alert of alerts) notify(alert);
       } catch (e) {
-        console.error(`usage-bar: ${e?.message ?? e}`);
+        console.error(`outlast: ${e?.message ?? e}`);
       }
       busy = false;
       cx.notify();

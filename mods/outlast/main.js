@@ -14,7 +14,7 @@ function openPopup() {
   // Over the bar's left end. The spot is in window pixels, the size follows zoom.
   const zoom = Number(settings()?.zoom) || 1, height = popupHeight();
   const view = globalThis.window?.viewport_size?.().height ?? 820;
-  openOverlay({ mod: "usage-bar", kind: "popup", width: WIDTH, height, props: { role: "popup", height },
+  openOverlay({ mod: "outlast", kind: "popup", width: WIDTH, height, props: { role: "popup", height },
     at: { x: 8, y: Math.max(8, view - (BAR + height + 6) * zoom) } });
 }
 
@@ -34,17 +34,17 @@ export default class UsageBar extends View {
   render() {
     if (this.page) return this.page.render();
     const t = theme(), now = Date.now(), list = providers(now);
-    const el = h_flex().id("usage-bar").size_full().px(16).gap(16).items_center().text_size(12).cursor_pointer()
+    const el = h_flex().id("outlast").size_full().px(16).gap(16).items_center().text_size(12).cursor_pointer()
       .border_t(1).border_color(t.border).on_click(openPopup);
     el.child(div().flex_none().text_color(t.dim).child(!list.length ? emptyText() : showsUsed() ? "Used" : "Remaining"));
     for (const p of list) {
-      el.child(h_flex().id(`usage-bar-${p.id}`).flex_none().gap(6).items_center()
+      el.child(h_flex().id(`outlast-${p.id}`).flex_none().gap(6).items_center()
         .tooltip([p.name, ...p.windows.map((w) => `${w.name}: ${figureText(w.left)}${w.resets ? `, resets in ${duration(w.resets - now)}` : ""}`), ...(p.old ? [p.old] : [])].join("\n"))
         .child(agentIcon(p.id, 14))
         .child(div().font_medium().text_color(p.left == null || p.old ? t.dim : p.left <= LOW ? t.blocked : t.foreground).child(figureText(p.left))));
     }
-    const icon = isBusy() ? svg("mods/workspace-chrome/spinner.svg").size(12).spin(900) : svg("mods/usage-bar/refresh.svg").size(12);
-    return el.child(div().id("usage-bar-refresh").size(20).flex_none().flex().items_center().justify_center().rounded(5)
+    const icon = isBusy() ? svg("mods/workspace-chrome/spinner.svg").size(12).spin(900) : svg("mods/outlast/refresh.svg").size(12);
+    return el.child(div().id("outlast-refresh").size(20).flex_none().flex().items_center().justify_center().rounded(5)
       .text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.foreground)).tooltip("Refresh usage")
       .on_click((_e, cx) => { cx.stop_propagation(); refresh(); cx.notify(); }).child(icon));
   }

@@ -61,6 +61,6 @@ export class Page {
 
   refreshIcon(t, id, busy = isBusy()) {
     return this.button(t, id, busy ? "Refreshing usage" : "Refresh usage",
-      busy ? glyph("spinner", 13).spin(900) : svg("mods/usage-bar/refresh.svg").size(13), (cx) => this.refresh(cx));
+      busy ? glyph("spinner", 13).spin(900) : svg("mods/outlast/refresh.svg").size(13), (cx) => this.refresh(cx));
   }
 }

@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 
 const root = path.join(import.meta.dirname, ".."), win = process.platform === "win32";
 // A space in the path, as in many Windows user names.
-const home = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "usage-bar-")), "a user"), bin = path.join(home, "bin");
+const home = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "outlast-")), "a user"), bin = path.join(home, "bin");
 const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
 const lines = (...rows) => rows.map((r) => JSON.stringify(r)).join(win ? "\r\n" : "\n");
 
@@ -21,9 +21,9 @@ function cli(name, code) {
 const pathKey = Object.keys(process.env).find((k) => k.toUpperCase() === "PATH");
 const env = { ...process.env, HOME: home, USERPROFILE: home, APPDATA: path.join(home, "Roaming"), LOCALAPPDATA: path.join(home, "Local"),
   [pathKey]: bin + path.delimiter + (win ? process.env[pathKey] : "/usr/bin:/bin") };
-for (const k of ["USAGE_BAR_STATE", "COPILOT_CACHE_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "HERDR_APP_HOME"]) delete env[k];
+for (const k of ["OUTLAST_STATE", "COPILOT_CACHE_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "HERDR_APP_HOME"]) delete env[k];
 const node = (...args) => execFileSync(process.execPath, args, { env, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-const collect = (...args) => JSON.parse(node(path.join(root, "mods", "usage-bar", "collect.mjs"), ...args));
+const collect = (...args) => JSON.parse(node(path.join(root, "mods", "outlast", "collect.mjs"), ...args));
 
 const now = new Date(), stamp = now.toISOString(), soon = Math.floor(now / 1000) + 9000;
 
@@ -54,7 +54,7 @@ assert.throws(() => process.kill(Number(fs.readFileSync(path.join(home, "codex.p
 console.log("ok limits");
 
 // Pace
-const { paceOf, tell, track, when } = await import(pathToFileURL(path.join(root, "mods", "usage-bar", "pace.js")));
+const { paceOf, tell, track, when } = await import(pathToFileURL(path.join(root, "mods", "outlast", "pace.js")));
 const HOUR = 3_600_000, t0 = Date.UTC(2026, 11, 23, 21), weekly = (used, left, more) => ({ name: "Week", used, resets: t0 + left * HOUR, ...more });
 const pace = (w, at = t0) => paceOf(w, at, t0);
 const early = pace(weekly(62, 89));
@@ -123,14 +123,14 @@ write(path.join(app, "installed.json"), '{"layout:main":{}}');
 write(path.join(app, "shared.json"), '{"layout":"main"}');
 install();
 const made = JSON.parse(fs.readFileSync(layout("main-usage"), "utf8"));
-assert.deepEqual([made.type, made.children.map((c) => c.id)], ["column", ["usage-bar-body", "usage-bar"]]);
+assert.deepEqual([made.type, made.children.map((c) => c.id)], ["column", ["outlast-body", "outlast"]]);
 assert.equal(fs.readFileSync(layout("main"), "utf8"), row);
 write(path.join(app, "shared.json"), '{"layout":"mine"}');
 install();
-assert.equal(fs.readFileSync(`${layout("mine")}.before-usage-bar`, "utf8"), row);
+assert.equal(fs.readFileSync(`${layout("mine")}.before-outlast`, "utf8"), row);
 const once = fs.readFileSync(layout("mine"), "utf8");
 install();
 assert.equal(fs.readFileSync(layout("mine"), "utf8"), once);
-assert.deepEqual(fs.readdirSync(path.join(app, "mods", "usage-bar")).sort(), fs.readdirSync(path.join(root, "mods", "usage-bar")).sort());
+assert.deepEqual(fs.readdirSync(path.join(app, "mods", "outlast")).sort(), fs.readdirSync(path.join(root, "mods", "outlast")).sort());
 console.log("ok installer");
 fs.rmSync(path.dirname(home), { recursive: true, force: true });

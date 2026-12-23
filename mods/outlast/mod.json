@@ -11,7 +11,7 @@
       "title": "Usage details",
       "command": "mod.open",
       "args": {
-        "name": "usage-bar"
+        "name": "outlast"
       },
       "group": "Usage",
       "words": "outlast limits tokens cost"

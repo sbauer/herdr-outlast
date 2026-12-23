@@ -1,6 +1,6 @@
 # Outlast
 
-A single 30px line across the bottom of the window that says how much of each coding agent's limit is left. Clicking it opens a compact popup that also says whether each limit will last until it resets. The mod's folder and settings are named `usage-bar`.
+A single 30px line across the bottom of the window that says how much of each coding agent's limit is left. Clicking it opens a compact popup that also says whether each limit will last until it resets.
 
 ![Outlast](preview.png)
 
@@ -19,7 +19,7 @@ A single 30px line across the bottom of the window that says how much of each co
 - In the bar, a percentage is `foreground`, or `blocked` with 10% or less left. A dash means the limit has reset and there is no new reading. A reading older than 30 minutes is `dim` everywhere, and the tooltip says when it was last updated. The tooltip lists every limit.
 - Pace is the average since the window began, or since an early reset: use that fell 5 points or more while the reset time stayed. It says nothing until a tenth of the window is measured, or when the reading is older than 30 minutes. The bar itself never shows it.
 - When a limit has 10% or less left, `notify` says so: "Claude: 8% left", "Weekly limit, resets in 1d 4h". A click opens Usage details. It comes once per limit until that resets, never for a hidden agent, and can be turned off in Settings.
-- Left / Used changes the bar and the popup, and is kept in shared `usage-bar.used`.
+- Left / Used changes the bar and the popup, and is kept in shared `outlast.used`.
 - Escape or the back arrow leaves an inner page. Escape on the main page closes the popup. R refreshes.
 - In a chart, the pointer picks a point (an hour, 6 hours or a day): a hairline, a dot on each line and a box with every agent's value. A color belongs to an agent and never moves to another.
 - 1, 2 and 3 pick a tab. R refreshes. An agent hidden in Settings is hidden in every tab.
@@ -27,9 +27,9 @@ A single 30px line across the bottom of the window that says how much of each co
 
 ## Built from
 
-- Layout: a root `column` holding the old root's children in a `row`, then a `usage-bar` block of 30px.
+- Layout: a root `column` holding the old root's children in a `row`, then an `outlast` block of 30px.
 - `main.js`: the bar, and which view a copy of the mod draws (`props.role`).
-- `usage.js`: the agents, settings and readings. Only the bar reads limits, into shared `usage-bar.limits`, which redraws everything.
+- `usage.js`: the agents, settings and readings. Only the bar reads limits, into shared `outlast.limits`, which redraws everything.
 - `pace.js` works out the pace, and notes early resets on each reading. It imports nothing, so the tests run it in Node.
 - `popup.js` for the popup, `details.js` for the dialog, `page.js` for what they share.
 - `history.js` sums hourly rows by agent for each span, on the local calendar. `chart.js` draws the lines with `PathBuilder`.
@@ -46,7 +46,7 @@ A single 30px line across the bottom of the window that says how much of each co
 
 ## Done when
 
-- `herdr-app check mods/usage-bar` passes.
+- `herdr-app check mods/outlast` passes.
 - The percentages match what each agent's own usage screen says.
 - Folding or hiding the sidebar leaves the bar in place.
 - Clicking the bar opens the popup, flush with the bar on every page, and "Usage details" opens the dialog.
