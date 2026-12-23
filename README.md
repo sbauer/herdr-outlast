@@ -47,7 +47,7 @@ It is an estimate of what the same tokens would cost through the API, not what y
 ## Limits
 
 - This computer only.
-- Tested on macOS with Herdr 0.1.21, and on Windows. Agents that run inside WSL aren't read yet.
+- Tested on macOS and Windows with Herdr 0.1.21. Agents that run inside WSL aren't read yet.
 
 ## Credit
 
