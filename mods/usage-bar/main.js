@@ -4,7 +4,7 @@ import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { checking, openOverlay, props, settings, theme } from "herdr";
 import { LOW, agentIcon, duration, emptyText, figureText, follow, freshen, isBusy, providers, refresh, showsUsed } from "./usage.js";
-import { Popup, WIDTH, heightFor } from "./popup.js";
+import { Popup, WIDTH, popupHeight } from "./popup.js";
 import { Details } from "./details.js";
 
 const BAR = 30; // the block's height in the layout
@@ -12,7 +12,7 @@ const BAR = 30; // the block's height in the layout
 function openPopup() {
   freshen();
   // Over the bar's left end. The spot is in window pixels, the size follows zoom.
-  const zoom = Number(settings()?.zoom) || 1, height = heightFor(providers().length);
+  const zoom = Number(settings()?.zoom) || 1, height = popupHeight();
   const view = globalThis.window?.viewport_size?.().height ?? 820;
   openOverlay({ mod: "usage-bar", kind: "popup", width: WIDTH, height, props: { role: "popup", height },
     at: { x: 8, y: Math.max(8, view - (BAR + height + 6) * zoom) } });
@@ -21,7 +21,7 @@ function openPopup() {
 export default class UsageBar extends View {
   init(_props, cx) {
     const p = props() ?? {};
-    if (p.role === "popup") this.page = new Popup(p.overlay, p.height ?? heightFor(0), cx);
+    if (p.role === "popup") this.page = new Popup(p.overlay, p.height ?? popupHeight(), cx);
     else if (p.overlay) this.page = new Details(p.overlay, p.height, cx); // also from the command palette
     else if (!checking()) this.timer = follow(cx);
   }

@@ -9,7 +9,10 @@ import { openDetails } from "./details.js";
 
 export const WIDTH = 420;
 const HEAD = 46, ROW = 44, LINK = 42, PAD = 6;
-export const heightFor = (count) => HEAD + Math.max(2, count) * ROW + 2 * LINK + 2 * PAD + 3;
+const RULE = 11; // the line in Settings, with the space around it
+// Tall enough for the list of agents and for Settings: a switch per agent and two more.
+export const popupHeight = () => HEAD + 2 * PAD + 3
+  + Math.max(Math.max(2, providers().length) * ROW + 2 * LINK, (usedAgents().length + 2) * ROW + RULE);
 
 export class Popup extends Page {
   constructor(overlay, height, cx) {
