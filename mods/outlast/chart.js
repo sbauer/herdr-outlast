@@ -2,17 +2,23 @@
 // A line per agent over time, with the pointer's point read out.
 import { div, PathBuilder } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { settings } from "herdr";
+import { settings, theme } from "herdr";
 
 // A color belongs to an agent, whichever others are drawn. Both sets are checked for contrast
 // and color blindness, in this order.
 const COLORS = {
   dark: { codex: "#338ced", claude: "#e76624", copilot: "#00a888", opencode: "#d28e05", agy: "#e24d8b" },
-  light: { codex: "#257de0", claude: "#f47230", copilot: "#00b894", opencode: "#f2a600", agy: "#ee7fac" },
+  light: { codex: "#1f74d6", claude: "#dc5c1a", copilot: "#00967a", opencode: "#b07a00", agy: "#d84a86" },
 };
-export const colorOf = (id) => COLORS[settings()?.dark === false ? "light" : "dark"][id];
+// "light" or "dark", by the color things are drawn on.
+export function shade() {
+  const [r, g, b] = String(theme().popover).match(/[0-9a-f]{2}/gi)?.map((x) => parseInt(x, 16)) ?? [];
+  return 0.3 * r + 0.59 * g + 0.11 * b > 140 ? "light" : "dark";
+}
+export const colorOf = (id) => COLORS[shade()][id];
 
 const LEFT = 52, RIGHT = 14, TOP = 10, BOTTOM = 24, TIP = 200;
+export const LEAST = 150; // the least height it's drawn at
 
 // A round top for the axis, in four steps or five.
 export function niceMax(v) {
@@ -44,7 +50,7 @@ export class Chart {
     const count = labels.length;
     if (this.hover >= count) this.hover = null;
     const zoom = Number(settings()?.zoom) || 1;
-    const box = div().id(`usage-chart-${id}`).relative().w_full().flex_1().min_h(0).on_size_change((s, cx) => {
+    const box = div().id(`usage-chart-${id}`).relative().w_full().flex_1().min_h(LEAST).on_size_change((s, cx) => {
       const next = { w: Math.round(s.width / zoom), h: Math.round(s.height / zoom) };
       if (this.size?.w !== next.w || this.size?.h !== next.h) { this.size = next; cx.notify(); }
     });

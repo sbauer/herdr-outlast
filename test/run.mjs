@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 const root = path.join(import.meta.dirname, ".."), win = process.platform === "win32";
@@ -108,7 +108,54 @@ for (const time of ["first", "saved"]) {
   assert.deepEqual(cost, { claude: 6, codex: 0.155, copilot: 2.5, agy: 0.018, opencode: 0.5 }, time);
 }
 assert.equal(collect("limits").used.length, 5);
+// Older than a month: one row per local day. Kept after the agent deletes the session.
+const past = (d, h) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - d, h), gone = path.join(home, ".claude", "projects", "p", "old.jsonl");
+const call = (id, d, h) => ({ ...answer, timestamp: past(d, h).toISOString(), message: { ...answer.message, id } });
+write(gone, lines(call("o1", 100, 9), call("o2", 100, 15), call("o3", 5, 9), call("o4", 5, 15)));
+collect("history", "--days", "1");
+fs.rmSync(gone);
+const year = collect("history", "--days", "367").rows.filter((r) => r.agent === "claude").map((r) => [r.h, r.in]).sort((a, b) => a[0] - b[0]);
+assert.equal(year.length, 4);
+assert.deepEqual(year[0], [+past(100, 0), 2_000_000]);
+// A second reading waits for the first, then finds what it saved.
+const lock = new DatabaseSync(path.join(home, ".local", "state", "herdr-outlast", "history.lock"));
+lock.exec("begin immediate");
+const second = spawn(process.execPath, [path.join(root, "mods", "outlast", "collect.mjs"), "history", "--days", "367"], { env, stdio: ["ignore", "pipe", "ignore"] });
+let printed = "";
+second.stdout.on("data", (text) => { printed += text; });
+const ended = new Promise((r) => second.on("close", r));
+await new Promise((r) => setTimeout(r, 1500));
+assert.deepEqual([second.exitCode, printed], [null, ""], "did not wait");
+const store = path.join(home, ".local", "state", "herdr-outlast", "history.json"), kept = JSON.parse(fs.readFileSync(store, "utf8"));
+kept.files.other = { stamp: "x", agent: "codex", rows: [[Math.floor(now / 3_600_000), "y", 7, 0, 0, 0, null]] };
+fs.writeFileSync(store, JSON.stringify(kept));
+lock.close();
+assert.equal(await ended, 0);
+assert.ok(JSON.parse(printed).rows.some((r) => r.model === "y" && r.in === 7), "missed what the first saved");
 console.log("ok history");
+
+// The year graph
+const { dayAt, dayFrom, digest, placeOf, yearStarts } = await import(pathToFileURL(path.join(root, "mods", "outlast", "days.js")));
+for (const today of [new Date(2026, 11, 23, 16), new Date(2026, 11, 26, 23), new Date(2026, 11, 27), new Date(2028, 1, 29, 12)]) {
+  const starts = yearStarts(+today);
+  assert.deepEqual([starts.length, starts.at(-1).toDateString()], [365, today.toDateString()]);
+  assert.equal(new Set(starts.map((d) => d.toDateString())).size, 365);
+  starts.forEach((d, i) => {
+    const { column, row } = placeOf(starts, i);
+    assert.equal(row, d.getDay());
+    assert.ok(column < 53);
+    assert.equal(dayAt(starts, column, row), i);
+  });
+  assert.deepEqual([dayAt(starts, -1, 6), dayAt(starts, 53, 0), dayAt(starts, 3, 7)], [null, null, null]);
+}
+assert.deepEqual([[null, "left"], [364, "up"], [364, "left"], [300, "right"], [300, "down"]].map(([i, key]) => dayFrom(i, key, 365)), [364, 363, 357, 307, 301]);
+assert.deepEqual([[364, "down"], [360, "right"], [0, "up"], [6, "left"], [5, "r"]].map(([i, key]) => dayFrom(i, key, 365)), [364, 360, 0, 6, null], "at the ends, and other keys");
+const some = digest([0, 0, 1, 0, 2, 3, 1000]);
+assert.deepEqual(some.levels, [null, null, 1, 0, 2, 3, 4]);
+assert.deepEqual([some.first, some.active], [2, 4]);
+assert.deepEqual(digest([0, 0]), { first: -1, active: 0, levels: [null, null] });
+assert.deepEqual(digest([0, 0, 0, 5], [0, 9, 0, 9]), { first: 1, active: 2, levels: [null, 0, 0, 4] }, "use with no known price");
+console.log("ok year graph");
 
 // Installer
 const app = path.join(home, ".config", "herdr-app"), layout = (name) => path.join(app, "layouts", `${name}.json`);

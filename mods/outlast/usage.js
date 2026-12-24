@@ -40,7 +40,7 @@ export const isAlerting = () => shared(ALERTS) !== false;
 export const setAlerting = (on) => setShared(ALERTS, on);
 
 export async function collect(args, timeout) {
-  const r = await exec("node", [`${appHome()}/mods/outlast/collect.mjs`, ...args], { timeout });
+  const r = await exec("node", ["--disable-warning=ExperimentalWarning", `${appHome()}/mods/outlast/collect.mjs`, ...args], { timeout });
   if (r.code !== 0) throw new Error((r.stderr || "The collector failed").trim().split("\n")[0]);
   return JSON.parse(r.stdout);
 }

@@ -2,7 +2,7 @@
 // Outlast for Herdr. Copyright 2026 Shane Bauer. Apache-2.0.
 // Reads what the coding agents leave on this computer, and prints JSON.
 //   node collect.mjs limits [--online]   each agent's plan limits
-//   node collect.mjs history [--days N]  tokens and cost per hour, agent and model
+//   node collect.mjs history [--days N]  tokens and cost per hour, agent and model; per day from a month back
 // Without --online nothing here uses the network. With it, Claude, Codex and Antigravity are
 // asked through their own CLIs, which sign in by themselves: no token is read here.
 import fs from "node:fs";
@@ -259,6 +259,19 @@ const AGENTS = {
   },
 };
 
+// One reading at a time, or the slower of two could save over what the other found. The system
+// lets go of the lock when a process ends, however it ends.
+async function alone(job) {
+  const { DatabaseSync } = await import("node:sqlite");
+  fs.mkdirSync(STATE, { recursive: true, mode: 0o700 });
+  const lock = new DatabaseSync(path.join(STATE, "history.lock"));
+  try {
+    lock.exec("pragma busy_timeout = 100000");
+    lock.exec("begin immediate");
+    return await job();
+  } finally { lock.close(); }
+}
+
 // What was read is kept per file, by the hour, so only changed files are read again and usage
 // stays known after an agent deletes its old sessions.
 async function history(days) {
@@ -301,11 +314,18 @@ async function history(days) {
   }
   if (Object.keys(next).length) save(store, { files: now });
   const from = Math.floor(Date.now() / HOUR) - days * 24;
+  // By the hour for a month, then by the local day, which keeps a year small.
+  const month = Math.floor(Date.now() / HOUR) - 32 * 24, dayOf = new Map();
+  const start = (h) => {
+    if (h >= month) return h * HOUR;
+    if (!dayOf.has(h)) dayOf.set(h, new Date(h * HOUR).setHours(0, 0, 0, 0));
+    return dayOf.get(h);
+  };
   const sums = new Map();
   for (const f of Object.values(now)) for (const [h, model, ...v] of f.rows) {
     if (h < from) continue;
-    const key = `${h}|${f.agent}|${model}|${v[4] === null}`, r = sums.get(key);
-    if (!r) sums.set(key, { h: h * HOUR, agent: f.agent, model, in: v[0], out: v[1], cr: v[2], cw: v[3], cost: v[4] });
+    const time = start(h), key = `${time}|${f.agent}|${model}|${v[4] === null}`, r = sums.get(key);
+    if (!r) sums.set(key, { h: time, agent: f.agent, model, in: v[0], out: v[1], cr: v[2], cw: v[3], cost: v[4] });
     else { r.in += v[0]; r.out += v[1]; r.cr += v[2]; r.cw += v[3]; if (r.cost !== null) r.cost += v[4]; }
   }
   return { rows: [...sums.values()], problems };
@@ -320,5 +340,5 @@ function save(file, value) {
 
 const [what, ...flags] = process.argv.slice(2);
 if (what === "limits") console.log(JSON.stringify(await limits(flags.includes("--online"))));
-else if (what === "history") console.log(JSON.stringify(await history(Number(flags[flags.indexOf("--days") + 1]) || 8)));
+else if (what === "history") console.log(JSON.stringify(await alone(() => history(Number(flags[flags.indexOf("--days") + 1]) || 8))));
 else { console.error("Usage: collect.mjs limits [--online] | history [--days N]"); process.exitCode = 2; }
